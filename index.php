@@ -1,6 +1,10 @@
 <?php
+require __DIR__ . '/vendor/autoload.php';
 require_once __DIR__.'/Classes/Config.php';
 require_once __DIR__.'/Classes/DB.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+$dotenv->load();
 
 // DB Class instance
 $db = new DB;
@@ -16,7 +20,7 @@ $filteredRecords = $db->getFilteredRecords();
 <?php include_once(__DIR__.'/templates/header.html'); ?>
 
   <div class="container">
-	
+
   	<h1 class="d-flex justify-content-center" id="projectName"><<< Filter people names based on their gender >>></h1>
 
 	<!-- Sticky navbar -->
@@ -52,10 +56,10 @@ $filteredRecords = $db->getFilteredRecords();
 			<?php foreach($filteredRecords as $value) { ?>
 				<tr>
 					<td><?php $config->sanitizeOutput($value['id'], 'string') ; ?></td>
-					<td><?php $config->sanitizeOutput($value['firstName'], 'string') ; ?></td>		    
-					<td><?php $config->sanitizeOutput($value['gender'], 'string') ; ?></td>	
-					<td><?php $config->sanitizeOutput($value['probability'], 'string') ; ?></td>	
-					<td><?php $config->sanitizeOutput($value['counter'], 'string') ; ?></td>	
+					<td><?php $config->sanitizeOutput($value['firstName'], 'string') ; ?></td>
+					<td><?php $config->sanitizeOutput($value['gender'], 'string') ; ?></td>
+					<td><?php $config->sanitizeOutput($value['probability'], 'string') ; ?></td>
+					<td><?php $config->sanitizeOutput($value['counter'], 'string') ; ?></td>
 				</tr>
 			<?php } ?>
 		</tbody>
@@ -65,7 +69,7 @@ $filteredRecords = $db->getFilteredRecords();
 	<form action="export.php" method="POST" id="exportToCSV">
 		<input class="btn btn-danger" type="submit" value="Export CSV" id="exportBtn">
 	</form>
-	
+
 
 	<!-- Modal with data -->
 	<div id="dataModal" class="modal fade" role="dialog">

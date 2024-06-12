@@ -1,7 +1,7 @@
 <?php
 
 class Config
-{    
+{
     /**
      * @var array $arr
      * Pretty print array
@@ -36,15 +36,15 @@ class Config
         foreach ($chunk as $name_string) {
             $api_prepared .= 'name[]='.$name_string.'&';
         }
-        
+
         $api_endpoint = "https://api.genderize.io?$api_prepared"; // SINGLE $api_endpoint = "https://api.genderize.io?name=$api_prepared";
         $curl = curl_init($api_endpoint);
-        
+
         curl_setopt($curl, CURLOPT_HEADER, 0);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
 
         $result = curl_exec($curl);
-        
+
         return $result;
     }
 }
