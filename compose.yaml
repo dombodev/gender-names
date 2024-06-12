@@ -1,0 +1,47 @@
+name: gender_names
+
+services:
+  gender_names_php_apache:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gender_names_php_apache
+    container_name: gender_names_php_apache_container
+    restart: unless-stopped
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    ports:
+      - 8008:80
+    depends_on:
+      - mysql
+    networks:
+      - gender_names_network
+
+  mysql:
+    build:
+      context: ./_mysql
+      dockerfile: Dockerfile
+    image: gender_names_mysql
+    container_name: gender_names_mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    # ports:
+    #   - 3306:3306
+    volumes:
+      - gender_names_mysql:/var/lib/mysql
+    networks:
+      - gender_names_network
+
+volumes:
+  gender_names_mysql:
+
+networks:
+  gender_names_network:

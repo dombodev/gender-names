@@ -2,22 +2,36 @@
 
 class DB
 {
-    private $dsn;
+    private $driver;
+    private $host;
+    private $database_name;
+    private $port;
     private $user;
     private $password;
-
+    private $dsn;
+    private $pdo_options = [];
     private $connection;
-
     private $sourceDBTable;
     private $recordsLimit; //TODO: implement getter/setter
 
     public function __construct()
     {
-        $this->dsn = 'mysql:host=localhost;dbname=people_names';
-        $this->user = 'root';
-        $this->password = '';
-        $this->recordsLimit = 10;
+        $this->driver = $_ENV['DB_CONNECTION_DRIVER']; // mysql
+        $this->host = $_ENV['DB_HOST'];
+        $this->database_name = $_ENV['DB_DATABASE'];
+        $this->user = $_ENV['DB_USER'];
+        $this->password = $_ENV['DB_PASSWORD'];
+        $this->port = $_ENV['DB_PORT'];
 
+        $this->dsn = $this->driver . ':dbname=' . $this->database_name . ';host=' . $this->host . ';port=' . $this->port . ';charset=utf8';
+
+		$this->pdo_options = [
+			PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+			PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+			PDO::ATTR_EMULATE_PREPARES   => false,
+		];
+
+        // Set the DB connection
         $this->setConnection();
     }
 
@@ -51,23 +65,17 @@ class DB
     }
 
 
-    /**
-     * Connect to the dsn
-     * 
-    */
+   /**
+     * Set PDO connection
+     */
     public function setConnection()
     {
-        $options = [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_CASE => PDO::CASE_NATURAL,
-            PDO::ATTR_ORACLE_NULLS => PDO::NULL_EMPTY_STRING
-        ];
+        try {
+            $this->connection = new \PDO($this->dsn, $this->user, $this->password, $this->pdo_options);
 
-        try{
-            $this->connection = new PDO($this->dsn, $this->user, $this->password, $options);
-            return $this->connection;
-        }catch(PDOException $ex){
-            echo $ex->getMessage();
+        } catch (\PDOException $e) {
+            print "Database Connection Error: ". $e->getMessage();
+            die();
         }
     }
 
@@ -87,7 +95,7 @@ class DB
             $lastPersonId = 0;
         }
         $dBSource = $this->setSourceDBTable('filtered_names');
-        
+
         $sqlSelectFiltered = "SELECT id, firstName, gender, probability, counter FROM $dBSource WHERE person_id > $lastPersonId";
 
         $result = $this->getConnection()->query($sqlSelectFiltered, PDO::FETCH_ASSOC);
@@ -131,6 +139,7 @@ class DB
     {
         $filteredDBLastSourceID = $this->getFilteredLastRecordId();
         $dbSource = $this->setSourceDBTable('people_limit_50');
+        // var_dump($this->getOffsetFromSourceTable($dbSource,$filteredDBLastSourceID));
 
         // Set the start-offset if the table is empty
         if($filteredDBLastSourceID != false){
@@ -139,9 +148,8 @@ class DB
         }else{
             $offset = 0;
         }
-                
-        $recordsWithOffset = $this->getOffsetFromSourceTable($dbSource, $offset);
 
+        $recordsWithOffset = $this->getOffsetFromSourceTable($dbSource, $offset);
         return $recordsWithOffset;
     }
 
@@ -154,7 +162,7 @@ class DB
         $dbSource = $this->setSourceDBTable($table);
 
         // The result of the query with offset/limit
-        $records_limit_offset_sql = "SELECT id, firstName FROM $dbSource LIMIT $this->recordsLimit OFFSET $offset";
+        $records_limit_offset_sql = "SELECT id, firstName FROM $dbSource LIMIT 1 OFFSET $offset";
         $records_limit_offset = $this->connection->query($records_limit_offset_sql)->fetchAll(PDO::FETCH_ASSOC);
 
         return $records_limit_offset;
@@ -163,7 +171,7 @@ class DB
     /**
      * Check if the string-name exists into filtered table
      * @param string $name
-     * @return array|object 
+     * @return array|object
      */
     public function checkFilterdExists($name)
     {
@@ -190,14 +198,14 @@ class DB
             $gender = $value['gender'];
             $probability = $value['probability'];
             $count = $value['count'];
-        
+
             $insertFilteredSql = "INSERT INTO $dbSource(firstName, person_id, gender, probability, counter, timestamp) VALUES(:name, :person_id, :gender, :probability, :count, now())";
-            
+
             $insertFiltered = $this->connection->prepare($insertFilteredSql);
-            
+
             $dataSaved = $insertFiltered->execute([':name' => $name, 'person_id' => $person_id, ':gender' => $gender, ':probability' => $probability, ':count' => $count]);
           }
-        
+
          return $dataSaved;
     }
 
