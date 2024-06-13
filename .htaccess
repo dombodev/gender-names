@@ -2,18 +2,21 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Clean URLs (remove .php extension)
+    # Rewrite to .php if the file exists,  Clean URLs (remove .php extension)
+    RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+    RewriteRule ^([a-zA-Z0-9_-]+)$ $1.php [L,QSA]
+
+    # Redirect non-existent files to index.php
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^([a-zA-Z0-9_-]+)$ $1.php [L,QSA]
+    RewriteRule ^.*$ /index.php [L]
 </IfModule>
 
 # Deny directory listing
 Options -Indexes
 
 # Block access to specific directories
-# Block access to specific directories
-RewriteRule ^(private|classes|_apache|_mysql|config|js|templates|vendor)/ - [F]
+RewriteRule ^(private|classes|_apache|_mysql|config|templates|vendor)/ - [F]
 
 # Deny access to certain file types
 <FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|php~|phps|php5|php7|php8)$">
@@ -24,8 +27,6 @@ RewriteRule ^(private|classes|_apache|_mysql|config|js|templates|vendor)/ - [F]
 <Files .htaccess>
     Require all denied
 </Files>
-
-# Disable directory browsing
 
 
 
