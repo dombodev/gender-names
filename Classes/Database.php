@@ -1,6 +1,8 @@
 <?php
 
-class DB
+namespace Classes;
+
+class Database
 {
     private $driver;
     private $host;
@@ -23,13 +25,14 @@ class DB
         $this->password = $_ENV['DB_PASSWORD'];
         $this->port = $_ENV['DB_PORT'];
 
-        $this->dsn = $this->driver . ':dbname=' . $this->database_name . ';host=' . $this->host . ';port=' . $this->port . ';charset=utf8';
+        $this->dsn = $this->driver . ':dbname=' . $this->database_name . ';host=' . $this->host .
+        ';port=' . $this->port . ';charset=utf8';
 
-		$this->pdo_options = [
-			PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-			PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-			PDO::ATTR_EMULATE_PREPARES   => false,
-		];
+        $this->pdo_options = [
+            \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
+            \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+            \PDO::ATTR_EMULATE_PREPARES   => false,
+        ];
 
         // Set the DB connection
         $this->setConnection();
@@ -39,8 +42,8 @@ class DB
     {
         $available = $this->getAvailableTables();
 
-        if(!in_array($table, $available)){
-            throw new Exception("Incorrect database table", 1);
+        if (!in_array($table, $available)) {
+            throw new \Exception("Incorrect database table", 1);
         }
 
         return $this->sourceDBTable = $table;
@@ -72,9 +75,8 @@ class DB
     {
         try {
             $this->connection = new \PDO($this->dsn, $this->user, $this->password, $this->pdo_options);
-
         } catch (\PDOException $e) {
-            print "Database Connection Error: ". $e->getMessage();
+            print "Database Connection Error: " . $e->getMessage();
             die();
         }
     }
@@ -88,17 +90,19 @@ class DB
      * Return all records from the filtered db-table
      * @return array|object
      */
-    public function getFilteredRecords($lastPersonId=false)
+    public function getFilteredRecords($lastPersonId = false)
     {
         // No records
-        if(!$lastPersonId){
+        if (!$lastPersonId) {
             $lastPersonId = 0;
         }
         $dBSource = $this->setSourceDBTable('filtered_names');
 
-        $sqlSelectFiltered = "SELECT id, firstName, gender, probability, counter FROM $dBSource WHERE person_id > $lastPersonId";
+        $sqlSelectFiltered = "SELECT id, firstName, gender, probability, counter
+                              FROM $dBSource
+                              WHERE person_id > $lastPersonId";
 
-        $result = $this->getConnection()->query($sqlSelectFiltered, PDO::FETCH_ASSOC);
+        $result = $this->getConnection()->query($sqlSelectFiltered, \PDO::FETCH_ASSOC);
 
         return $result;
     }
@@ -112,7 +116,7 @@ class DB
         $dbSource = $this->setSourceDBTable('people_limit_50');
 
         $dbLastIDSql = "SELECT id FROM $dbSource ORDER BY id DESC LIMIT 1";
-        $dbLastID = $this->getConnection()->query($dbLastIDSql)->fetch(PDO::FETCH_COLUMN, 0);
+        $dbLastID = $this->getConnection()->query($dbLastIDSql)->fetch(\PDO::FETCH_COLUMN, 0);
 
         return $dbLastID;
     }
@@ -126,7 +130,7 @@ class DB
         $dbSource = $this->setSourceDBTable('filtered_names');
 
         $filteredDBLastIDSql = "SELECT person_id FROM $dbSource ORDER BY id DESC LIMIT 1";
-        $filteredDBLastID = $this->getConnection()->query($filteredDBLastIDSql)->fetch(PDO::FETCH_COLUMN, 0);
+        $filteredDBLastID = $this->getConnection()->query($filteredDBLastIDSql)->fetch(\PDO::FETCH_COLUMN, 0);
 
         return $filteredDBLastID;
     }
@@ -142,10 +146,10 @@ class DB
         // var_dump($this->getOffsetFromSourceTable($dbSource,$filteredDBLastSourceID));
 
         // Set the start-offset if the table is empty
-        if($filteredDBLastSourceID != false){
+        if ($filteredDBLastSourceID != false) {
             $offsetSql = "SELECT COUNT(id) as counter FROM $dbSource WHERE id <= $filteredDBLastSourceID";
             $offset = $this->connection->query($offsetSql)->fetch(PDO::FETCH_COLUMN);
-        }else{
+        } else {
             $offset = 0;
         }
 
@@ -163,7 +167,7 @@ class DB
 
         // The result of the query with offset/limit
         $records_limit_offset_sql = "SELECT id, firstName FROM $dbSource LIMIT 1 OFFSET $offset";
-        $records_limit_offset = $this->connection->query($records_limit_offset_sql)->fetchAll(PDO::FETCH_ASSOC);
+        $records_limit_offset = $this->connection->query($records_limit_offset_sql)->fetchAll(\PDO::FETCH_ASSOC);
 
         return $records_limit_offset;
     }
@@ -199,14 +203,20 @@ class DB
             $probability = $value['probability'];
             $count = $value['count'];
 
-            $insertFilteredSql = "INSERT INTO $dbSource(firstName, person_id, gender, probability, counter, timestamp) VALUES(:name, :person_id, :gender, :probability, :count, now())";
+            $insertFilteredSql = "INSERT INTO $dbSource(firstName, person_id, gender, probability, counter, timestamp)
+                                  VALUES(:name, :person_id, :gender, :probability, :count, now())";
 
             $insertFiltered = $this->connection->prepare($insertFilteredSql);
 
-            $dataSaved = $insertFiltered->execute([':name' => $name, 'person_id' => $person_id, ':gender' => $gender, ':probability' => $probability, ':count' => $count]);
-          }
+            $dataSaved = $insertFiltered->execute([
+                                         ':name' => $name,
+                                         'person_id' => $person_id,
+                                         ':gender' => $gender,
+                                         ':probability' => $probability,
+                                         ':count' => $count
+                                        ]);
+        }
 
          return $dataSaved;
     }
-
 }

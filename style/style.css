@@ -5,6 +5,10 @@ body {
     background-image: linear-gradient(180deg, rgba(0,0,0,0.15) 0%, rgba(0,153,212,0) calc(15% + 100px), rgba(0,99,138,0) calc(85% + 100px), rgba(0,0,0,0.15) 100%);
 }
 
+#data-name {
+    font-style: 20px Verdana bold;
+}
+
 /* Sticky Side buttons for scroll to top & Export to CSV */
 #scrollTop{
 	position: relative;

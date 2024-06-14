@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__.'/Classes/ExportCSV.php';
+
+use Classes\ExportCSV;
 
 $exportCSV = new ExportCSV();
 

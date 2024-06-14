@@ -1,13 +1,16 @@
 <?php
 
+namespace Classes;
+
 class Config
 {
     /**
      * @var array $arr
      * Pretty print array
      */
-    public function print_pr($arr){
-        echo '<pre>'.print_r($arr, true).'</pre>';
+    public function prettyPrint($arr)
+    {
+        echo '<pre>' . print_r($arr, true) . '</pre>';
     }
 
     /**
@@ -34,10 +37,10 @@ class Config
     {
         $api_prepared = ''; // API DOC: https://api.genderize.io/?name[]=peter&name[]=lois&name[]=stevie
         foreach ($chunk as $name_string) {
-            $api_prepared .= 'name[]='.$name_string.'&';
+            $api_prepared .= 'name[]=' . $name_string . '&';
         }
 
-        $api_endpoint = "https://api.genderize.io?$api_prepared"; // SINGLE $api_endpoint = "https://api.genderize.io?name=$api_prepared";
+        $api_endpoint = "https://api.genderize.io?$api_prepared";
         $curl = curl_init($api_endpoint);
 
         curl_setopt($curl, CURLOPT_HEADER, 0);
