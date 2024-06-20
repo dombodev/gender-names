@@ -1,47 +1,34 @@
 <?php
-require_once __DIR__.'/DB.php';
 
-/**
- * Export to CSV class
- * 
- */
-class ExportCSV extends DB
+namespace Classes;
+
+use Classes\Database;
+
+class ExportCSV
 {
-    private $fileName;
-
-    public function __construct()
+    public static function export(string $fileName)
     {
-        parent::__construct();
-        $this->fileName = 'export.csv';
-    }
+        /** @var Database */
+        $database = new Database();
 
-    public function getFileName()
-    {
-        return $this->fileName;
-    }
+        $records = $database->all();
 
-    public function export()
-    {
-        $selectFiltered = $this->getFilteredRecords();
-        
         $header = [];
-        foreach ($selectFiltered as $key => $value) {
+        foreach ($records as $key => $value) {
             $header[] = array_keys($value);
             break;
         }
-        
-        $filename = $this->getFileName();
+
         $outputStream = fopen('php://output', 'w');
         header('Content-type: application/csv');
-        header('Content-Disposition: attachment; filename='.$filename);        
-        
+        header('Content-Disposition: attachment; filename=' . $fileName);
+
         fputcsv($outputStream, $header[0]); // header row
 
-        foreach ($selectFiltered as $arr) {
+        foreach ($records as $arr) {
             fputcsv($outputStream, $arr);
         }
-        
+
         fclose($outputStream);
     }
-
 }
