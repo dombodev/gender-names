@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<ruleset name="Gender Names">
+    <description>Coding standards requirements</description>
+
+    <!-- Set the default coding standard -->
+    <rule ref="PSR12">
+        <!-- Set severity levels -->
+        <severity>5</severity>
+        <warning>5</warning>
+    </rule>
+
+    <!-- Exclude specific sniffs -->
+    <!-- <exclude name="Generic.PHP.LowerCaseConstant"/> -->
+
+    <!-- File extensions to check -->
+    <file>**/*.php</file>
+    <file>**/*.js</file>
+    <file>**/*.css</file>
+
+    <!-- Ignore vendor and node_modules directories -->
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/tests/*</exclude-pattern>
+</ruleset>

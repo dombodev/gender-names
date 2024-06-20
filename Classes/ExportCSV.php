@@ -4,43 +4,28 @@ namespace Classes;
 
 use Classes\Database;
 
-/**
- * Export to CSV class
- *
- */
-class ExportCSV extends Database
+class ExportCSV
 {
-    private $fileName;
-
-    public function __construct()
+    public static function export(string $fileName)
     {
-        parent::__construct();
-        $this->fileName = 'export.csv';
-    }
+        /** @var Database */
+        $database = new Database();
 
-    public function getFileName()
-    {
-        return $this->fileName;
-    }
-
-    public function export()
-    {
-        $selectFiltered = $this->getFilteredRecords();
+        $records = $database->all();
 
         $header = [];
-        foreach ($selectFiltered as $key => $value) {
+        foreach ($records as $key => $value) {
             $header[] = array_keys($value);
             break;
         }
 
-        $filename = $this->getFileName();
         $outputStream = fopen('php://output', 'w');
         header('Content-type: application/csv');
-        header('Content-Disposition: attachment; filename=' . $filename);
+        header('Content-Disposition: attachment; filename=' . $fileName);
 
         fputcsv($outputStream, $header[0]); // header row
 
-        foreach ($selectFiltered as $arr) {
+        foreach ($records as $arr) {
             fputcsv($outputStream, $arr);
         }
 

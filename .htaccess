@@ -1,6 +1,10 @@
 # Enable Rewrite Engine
 <IfModule mod_rewrite.c>
+    # Priority waterfall, declared first ^priority
     RewriteEngine On
+
+    # Rewrite URL to hide internal structure, declared first so we can override the below access, hitting /export -> goes to domain/Api/export.php
+    RewriteRule ^export$ /Api/export.php [L]
 
     # Rewrite to .php if the file exists,  Clean URLs (remove .php extension)
     RewriteCond %{DOCUMENT_ROOT}/$1.php -f
@@ -16,10 +20,10 @@
 Options -Indexes
 
 # Block access to specific directories
-RewriteRule ^(private|classes|_apache|_mysql|config|templates|vendor)/ - [F]
+RewriteRule ^(private|classes|_apache|_mysql|config|resources|vendor)/ - [F]
 
 # Deny access to certain file types
-<FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|php~|phps|php5|php7|php8)$">
+<FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|xml|php~|phps|php5|php7|php8)$">
     Require all denied
 </FilesMatch>
 
