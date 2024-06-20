@@ -4,7 +4,7 @@
 <br />
 <div align="center">
   <a href="https://github.com/DoychinBorisov84/gender-names/README.md">
-    <img src="images/logo.png" alt="Logo" width="80" height="80">
+    <img src="public/images/logo.png" alt="Logo" width="80" height="80">
   </a>
 
   <h3 align="center">Gender name</h3>
@@ -12,9 +12,13 @@
 
 <!-- ABOUT THE PROJECT -->
 ## About The Project
-Get person's gender based on their names. Loading Database records and filtering them via external API provider. Or using a search field into our page. Exporting the loaded results into CSV. Saving the filtered data into a database and listing the data in our homepage.
+- *Web interface for checking the gender of a name, via consumed public API*
+- *Storing data in a database*
+- *Validating and storing only the eligible names*
+- *AJAX data loading*
+- *Exporting data to CSV*
 
-[![Product Name Screen Shot][product-screenshot]](https://github.com/DoychinBorisov84/gender-names/images/screenshot.png)
+[![Product Name Screen Shot][product-screenshot]](https://github.com/DoychinBorisov84/gender-names/public/images/screenshot.png)
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -87,4 +91,4 @@ Project Link: [https://github.com/DoychinBorisov84/gender-names](https://github.
 <!-- MARKDOWN LINKS & IMAGES -->
 [contributors-url]: https://github.com/othneildrew/Best-README-Template/graphs/contributors
 [linkedin-url]: https://www.linkedin.com/in/doychin-borisov/
-[product-screenshot]: images/screenshot.png
+[product-screenshot]: public/images/screenshot.png

@@ -2,30 +2,34 @@
 
 namespace Classes;
 
+use Classes\Validator;
+
 class Database
 {
     private $driver;
     private $host;
-    private $database_name;
+    private $database;
     private $port;
     private $user;
     private $password;
     private $dsn;
     private $pdo_options = [];
     private $connection;
-    private $sourceDBTable;
-    private $recordsLimit; //TODO: implement getter/setter
+    // private $sourceDBTable;
+    protected static string $table;
+    // private $recordsLimit; //TODO: implement getter/setter
 
     public function __construct()
     {
-        $this->driver = $_ENV['DB_CONNECTION_DRIVER']; // mysql
+        $this->driver = $_ENV['DB_CONNECTION_DRIVER'];
         $this->host = $_ENV['DB_HOST'];
-        $this->database_name = $_ENV['DB_DATABASE'];
+        $this->database = $_ENV['DB_DATABASE'];
         $this->user = $_ENV['DB_USER'];
         $this->password = $_ENV['DB_PASSWORD'];
         $this->port = $_ENV['DB_PORT'];
+        self::$table = 'filtered_names';
 
-        $this->dsn = $this->driver . ':dbname=' . $this->database_name . ';host=' . $this->host .
+        $this->dsn = $this->driver . ':dbname=' . $this->database . ';host=' . $this->host .
         ';port=' . $this->port . ';charset=utf8';
 
         $this->pdo_options = [
@@ -38,38 +42,8 @@ class Database
         $this->setConnection();
     }
 
-    public function setSourceDBTable($table)
-    {
-        $available = $this->getAvailableTables();
-
-        if (!in_array($table, $available)) {
-            throw new \Exception("Incorrect database table", 1);
-        }
-
-        return $this->sourceDBTable = $table;
-    }
-
-    public function getSourceDBTable()
-    {
-        return $this->sourceDBTable;
-    }
-
     /**
-     * Return arr of available db-tables for access
-     * @return array
-     */
-    public function getAvailableTables()
-    {
-        return [
-            'people',
-            'people_limit_50',
-            'filtered_names'
-        ];
-    }
-
-
-   /**
-     * Set PDO connection
+     * Set the DB connection
      */
     public function setConnection()
     {
@@ -81,142 +55,129 @@ class Database
         }
     }
 
-    public function getConnection()
+    /**
+     * Get table name
+     * @return string
+     */
+    protected static function getTable(): string
+    {
+        return self::$table;
+    }
+
+    /**
+     * Get DB connection
+     * @return \PDO
+     */
+    public function getConnection(): \PDO
     {
         return $this->connection;
     }
 
     /**
-     * Return all records from the filtered db-table
-     * @return array|object
+     * Get the last record ID from the table
+     * @return int|string
+     * @return array
      */
-    public function getFilteredRecords($lastPersonId = false)
+    public function getLastRecordId(): int|string|array
     {
-        // No records
-        if (!$lastPersonId) {
-            $lastPersonId = 0;
-        }
-        $dBSource = $this->setSourceDBTable('filtered_names');
+        $sql = "SELECT id FROM {$this::getTable()} ORDER BY id DESC LIMIT 1";
+        $id = $this->getConnection()->query($sql)->fetch(\PDO::FETCH_COLUMN, 0);
 
-        $sqlSelectFiltered = "SELECT id, firstName, gender, probability, counter
-                              FROM $dBSource
-                              WHERE person_id > $lastPersonId";
-
-        $result = $this->getConnection()->query($sqlSelectFiltered, \PDO::FETCH_ASSOC);
-
-        return $result;
+        return $id;
     }
 
-    /**
-     * Get the last record ID from the data source table
-     * @return int|string
+     /**
+     * Get the last record
+     * @return array
      */
-    public function getSourceLastRecordId()
+    public function getLastRecord(): array
     {
-        $dbSource = $this->setSourceDBTable('people_limit_50');
+        $sql = "SELECT id, firstName, gender, probability, counter
+            FROM {$this::getTable()}
+            ORDER BY id DESC
+            LIMIT 1";
 
-        $dbLastIDSql = "SELECT id FROM $dbSource ORDER BY id DESC LIMIT 1";
-        $dbLastID = $this->getConnection()->query($dbLastIDSql)->fetch(\PDO::FETCH_COLUMN, 0);
+        $lastRecord = $this->getConnection()->query($sql, \PDO::FETCH_ASSOC);
 
-        return $dbLastID;
-    }
-
-    /**
-     * Get the last record ID from the filtered table
-     * @return int|string
-     */
-    public function getFilteredLastRecordId()
-    {
-        $dbSource = $this->setSourceDBTable('filtered_names');
-
-        $filteredDBLastIDSql = "SELECT person_id FROM $dbSource ORDER BY id DESC LIMIT 1";
-        $filteredDBLastID = $this->getConnection()->query($filteredDBLastIDSql)->fetch(\PDO::FETCH_COLUMN, 0);
-
-        return $filteredDBLastID;
+        return $lastRecord->fetch(\PDO::FETCH_ASSOC);
     }
 
     /**
      * Get data to be displayed
-     * @return object|array
+     * @return array
      */
-    public function getSourceData()
+    public function all(): array
     {
-        $filteredDBLastSourceID = $this->getFilteredLastRecordId();
-        $dbSource = $this->setSourceDBTable('people_limit_50');
-        // var_dump($this->getOffsetFromSourceTable($dbSource,$filteredDBLastSourceID));
+        // $dbSource = $this->setSourceDBTable('filtered_names');
 
-        // Set the start-offset if the table is empty
-        if ($filteredDBLastSourceID != false) {
-            $offsetSql = "SELECT COUNT(id) as counter FROM $dbSource WHERE id <= $filteredDBLastSourceID";
-            $offset = $this->connection->query($offsetSql)->fetch(PDO::FETCH_COLUMN);
-        } else {
-            $offset = 0;
+        $sql = "SELECT id, firstName, gender, probability, counter FROM {$this::getTable()}";
+        $result = $this->getConnection()->query($sql, \PDO::FETCH_ASSOC);
+
+        return $result->fetchAll();
+    }
+
+    /**
+     * Save record
+     * @param array $post
+     * @return bool | string | null
+     */
+    public function save(array $post): bool|string|null
+    {
+        // Validate name
+        if (!$this->validName($post['name'])) {
+            return false;
         }
 
-        $recordsWithOffset = $this->getOffsetFromSourceTable($dbSource, $offset);
-        return $recordsWithOffset;
-    }
+        // Name exists
+        if ($this->exists($post['name'])) {
+            return null;
+        }
 
-    /**
-     * Get records for processing based on limit / offset
-     * @return object|array
-     */
-    public function getOffsetFromSourceTable($table, $offset)
-    {
-        $dbSource = $this->setSourceDBTable($table);
+        $sql = "INSERT INTO {$this::getTable()} (firstName, gender, probability, counter, timestamp)
+                      VALUES(:name, :gender, :probability, :count, now())";
 
-        // The result of the query with offset/limit
-        $records_limit_offset_sql = "SELECT id, firstName FROM $dbSource LIMIT 1 OFFSET $offset";
-        $records_limit_offset = $this->connection->query($records_limit_offset_sql)->fetchAll(\PDO::FETCH_ASSOC);
+        $pdoStatement = $this->connection->prepare($sql);
 
-        return $records_limit_offset;
-    }
-
-    /**
-     * Check if the string-name exists into filtered table
-     * @param string $name
-     * @return array|object
-     */
-    public function checkFilterdExists($name)
-    {
-        $dbSource = $this->setSourceDBTable('filtered_names');
-
-        $existSql = "SELECT firstName FROM $dbSource WHERE firstName LIKE '%$name%' ";
-        $exist = $this->connection->query($existSql)->fetchAll();
-
-        return $exist;
-    }
-
-    /**
-     * Save filtered records to db
-     * @param array $filteredNames
-     * @return bool $dataSaved flag
-     */
-    public function saveFilteredResults($filteredNames)
-    {
-        $dbSource = $this->setSourceDBTable('filtered_names');
-
-        foreach ($filteredNames as $key => $value) {
-            $name = $value['name'];
-            $person_id = $value['person_id'];
-            $gender = $value['gender'];
-            $probability = $value['probability'];
-            $count = $value['count'];
-
-            $insertFilteredSql = "INSERT INTO $dbSource(firstName, person_id, gender, probability, counter, timestamp)
-                                  VALUES(:name, :person_id, :gender, :probability, :count, now())";
-
-            $insertFiltered = $this->connection->prepare($insertFilteredSql);
-
-            $dataSaved = $insertFiltered->execute([
-                                         ':name' => $name,
-                                         'person_id' => $person_id,
-                                         ':gender' => $gender,
-                                         ':probability' => $probability,
-                                         ':count' => $count
+        try {
+            $dataSaved = $pdoStatement->execute([
+                                         ':name' => $post['name'],
+                                         ':gender' => $post['gender'],
+                                         ':probability' => $post['probability'],
+                                         ':count' => $post['count']
                                         ]);
+            if ($dataSaved) {
+                return $this->connection->lastInsertId();
+            }
+        } catch (\Throwable $th) {
+            echo json_encode(["Error saving the data: " => $th->getMessage()]);
         }
 
-         return $dataSaved;
+        return $dataSaved;
+    }
+
+    /**
+     * Check if name exists
+     * @param string $name
+     * @return bool
+     * @throws \PDOException
+     */
+    public function exists($name)
+    {
+        $sql = "SELECT id FROM {$this::getTable()} WHERE firstName = :name";
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute([':name' => $name]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public function validName($name)
+    {
+        $validator = new Validator();
+
+        if (!$validator->validateString($name)) {
+            return false;
+        }
+
+        return true;
     }
 }

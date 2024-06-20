@@ -13,7 +13,7 @@
 </script>
 
 <!--JS custom  -->
-<script src="js/functions.js" type="text/javascript"> </script>
+<script src="/public/js/functions.js" type="text/javascript"> </script>
 
 <!-- JS on-page-ready -->
 <script>
@@ -39,6 +39,8 @@
             }
         }
 
+        document.getElementById("info").innerHTML = '&copy; Doychin Borisov ' + '(2017 -' + new Date().getFullYear() +
+        ') ';
     });
 
 </script>
@@ -46,11 +48,11 @@
  <!-- Copyright -->
  <footer>
     <div class="text-center p-3" id="footer_div">
-        &copy; 2017-<?php echo date("Y"); ?>
-        <a class="text-white" href="https://www.linkedin.com/in/doychin-borisov/"> - Doychin Borisov</a>
+         <span id="info"></span>
+        <a class="text-white" href="https://www.linkedin.com/in/doychin-borisov/"> LinkedIn</a>
+        <a class="text-white" href="https://gitlab.com/dobodev/gender-names/"> Gitlab </a>
     </div>
 </footer>
   <!-- Copyright -->
-
     </body>
 </html>
