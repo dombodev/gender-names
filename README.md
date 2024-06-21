@@ -7,11 +7,11 @@
 
   <h3 align="center">Gender name</h3>
 
-  <p align="center">
+  <!-- <p align="center">
     Web interface for checking the gender of a name, via consumed public API. Storing data in a database.
     Validating and storing only the eligible names. AJAX data loading. Exporting data to CSV
     <br />
-  </p>
+  </p> -->
 </div>
 
 <!-- TABLE OF CONTENTS -->
@@ -38,11 +38,11 @@
 ## About The Project
 ![Screenshot](public/images/screenshot.png)
 
-- *Web interface for checking the gender of a name, via consumed public API*
-- *Storing data in a database*
-- *Validating and storing only the eligible names*
-- *AJAX data loading*
-- *Exporting data to CSV*
+- **Web interface for checking the gender of a name, via consumed public API**
+- **Storing data in a database**
+- **Validating and storing only the eligible names**
+- **AJAX data loading**
+- **Exporting data to CSV**
 
 <!-- [![Product Name Screen Shot][product-screenshot]](https://github.com/DoychinBorisov84/gender-names/public/images/screenshot.png) -->
 
@@ -55,7 +55,6 @@
 * [![Bootstrap][Bootstrap.com]][Bootstrap-url]
 * [![Javascript][JavaScript.org]][JavaScript-url]
 * [![JQuery][JQuery.com]][JQuery-url]
-* [![Composer][Composer.com]][Composer-url]
 * [![Apache][Apache.org]][Apache-url]
 * [![CSS][CSS.org]][CSS-url]
 * [![HTML][HTML.org]][HTML-url]
