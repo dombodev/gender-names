@@ -1,27 +1,73 @@
 <div id="top"></div>
 
-<!-- PROJECT LOGO -->
-<br />
 <div align="center">
   <a href="https://github.com/DoychinBorisov84/gender-names/README.md">
-    <img src="public/images/logo.png" alt="Logo" width="80" height="80">
+    <img src="public/images/gender.png" alt="Logo" width="80" height="80">
   </a>
 
   <h3 align="center">Gender name</h3>
 
+  <p align="center">
+    Web interface for checking the gender of a name, via consumed public API. Storing data in a database.
+    Validating and storing only the eligible names. AJAX data loading. Exporting data to CSV
+    <br />
+  </p>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<details open>
+  <summary>Table of Contents</summary>
+  <ol>
+    <li>
+      <a href="#about-the-project">About The Project</a>
+      <ul>
+        <li><a href="#built-with">Built With</a></li>
+      </ul>
+    </li>
+    <li>
+      <a href="#getting-started">Getting Started</a>
+      <ul>
+        <li><a href="#installation">Installation</a></li>
+      </ul>
+    </li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="#acknowledgments">Acknowledgments</a></li>
+  </ol>
 
 <!-- ABOUT THE PROJECT -->
 ## About The Project
+![Screenshot](public/images/screenshot.png)
+
 - *Web interface for checking the gender of a name, via consumed public API*
 - *Storing data in a database*
 - *Validating and storing only the eligible names*
 - *AJAX data loading*
 - *Exporting data to CSV*
 
-[![Product Name Screen Shot][product-screenshot]](https://github.com/DoychinBorisov84/gender-names/public/images/screenshot.png)
+<!-- [![Product Name Screen Shot][product-screenshot]](https://github.com/DoychinBorisov84/gender-names/public/images/screenshot.png) -->
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
+<!-- BULIT WITH -->
+### Built-With
+* [![PHP][PHP.net]][PHP-url]
+* [![MySQL][MySQL.com]][MySQL-url]
+* [![Bootstrap][Bootstrap.com]][Bootstrap-url]
+* [![Javascript][JavaScript.org]][JavaScript-url]
+* [![JQuery][JQuery.com]][JQuery-url]
+* [![Composer][Composer.com]][Composer-url]
+* [![Apache][Apache.org]][Apache-url]
+* [![CSS][CSS.org]][CSS-url]
+* [![HTML][HTML.org]][HTML-url]
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+<!-- GETTING STARTED -->
+## Getting Started
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
+<!-- INSTALLATION -->
 ### Installation
 1. **Clone the repository**: into your local machine server directory /gender-names
 - [git clone https://gitlab.com/dobodev/gender-names/](https://gitlab.com/dobodev/gender-names)
@@ -45,30 +91,12 @@
 - **docker compose up --build**
 - *(default run setup): go to  http://localhost:8008/*
 
-### Built With
-* [PHP](https://www.php.net/)
-* [Apache](https://httpd.apache.org/)
-* [HTML](https://developer.mozilla.org/en-US/docs/Web/HTML/)
-* [CSS](https://developer.mozilla.org/en-US/docs/Web/CSS/)
-* [MySql](https://www.mysql.com/)
-* [JQuery](https://jquery.com)
-
 <p align="right">(<a href="#top">back to top</a>)</p>
 
-<!-- GETTING STARTED -->
-## Getting Started
-
-The project needs installed on your machine :
-- PHP: ^8.0
-- MySQL: ^8.0
-- Apache: ^2.4
-
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-<!-- USAGE EXAMPLES -->
-## Usage
-Please refer to the about section for now.
+<!-- ACKNOWLEDGMENTS -->
+## Acknowledgments
+* <strong>Genderize IO</strong>: https://api.genderize.io
+<!-- * [Genderize IO](https://genderize.io/) -->
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -76,19 +104,27 @@ Please refer to the about section for now.
 ## Contact
 LinkedIn - [https://www.linkedin.com/in/doychin-borisov/](https://www.linkedin.com/in/doychin-borisov/)
 
-Project Link: [https://github.com/DoychinBorisov84/gender-names](https://github.com/DoychinBorisov84/gender-names)
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-<!-- ACKNOWLEDGMENTS -->
-## Acknowledgments
-
-* [Genderize IO](https://genderize.io/)
-
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 
 <!-- MARKDOWN LINKS & IMAGES -->
-[contributors-url]: https://github.com/othneildrew/Best-README-Template/graphs/contributors
+[PHP.net]: https://img.shields.io/badge/php-%23777BB4.svg?style=for-the-badge&logo=php&logoColor=white
+[PHP-url]: https://www.php.net/
+[MySQL.com]: https://img.shields.io/badge/mysql-%2300f.svg?style=for-the-badge&logo=mysql&logoColor=white
+[MySQL-url]: https://www.mysql.com/
+[Bootstrap.com]: https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white
+[Bootstrap-url]: https://getbootstrap.com
+[JQuery.com]: https://img.shields.io/badge/jQuery-0769AD?style=for-the-badge&logo=jquery&logoColor=white
+[JQuery-url]: https://jquery.com
+[JavaScript.org]: https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black
+[JavaScript-url]: https://developer.mozilla.org/en-US/docs/Web/JavaScript
+[Apache.org]: https://img.shields.io/badge/apache-%23D42029.svg?style=for-the-badge&logo=apache&logoColor=white
+[Apache-url]: https://httpd.apache.org
+[CSS.org]: https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white
+[CSS-url]: https://developer.mozilla.org/en-US/docs/Web/CSS
+
+[HTML.org]: https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white
+[HTML-url]: https://developer.mozilla.org/en-US/docs/Web/HTML
+
 [linkedin-url]: https://www.linkedin.com/in/doychin-borisov/
 [product-screenshot]: public/images/screenshot.png
