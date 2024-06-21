@@ -6,8 +6,8 @@ class Api
 {
 /**
      * Api request
-     * @param array $chunk
-     * @return array
+     * @param array<string> $chunk
+     * @return array<mixed>
      */
     public function requestGenderizeIO($chunk): array
     {
@@ -33,8 +33,8 @@ class Api
 
     /**
      * Check probability criteria
-     * @param string $apiResponse
-     * @return array
+     * @param bool|string $apiResponse
+     * @return array<mixed>
      */
     private function checkProbability($apiResponse): array
     {

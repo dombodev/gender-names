@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <ruleset name="Gender Names">
-    <description>Coding standards requirements</description>
+    <description>{Gender names} coding standards requirements</description>
 
     <!-- Set the default coding standard -->
     <rule ref="PSR12">

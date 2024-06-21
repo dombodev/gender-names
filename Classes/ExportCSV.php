@@ -6,7 +6,12 @@ use Classes\Database;
 
 class ExportCSV
 {
-    public static function export(string $fileName)
+    /**
+     * Export CSV
+     * @param string $fileName
+     * @return void
+     */
+    public static function export(string $fileName): void
     {
         /** @var Database */
         $database = new Database();

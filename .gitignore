@@ -1,4 +1,6 @@
 .env
+phpcs.xml
+phpstan.neon
 
 vendor/
 .vscode/
