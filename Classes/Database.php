@@ -6,18 +6,19 @@ use Classes\Validator;
 
 class Database
 {
-    private $driver;
-    private $host;
-    private $database;
-    private $port;
-    private $user;
-    private $password;
-    private $dsn;
-    private $pdo_options = [];
-    private $connection;
+    private string $driver;
+    private string $host;
+    private string $database;
+    private string $port;
+    private string $user;
+    private string $password;
+    private string $dsn;
+
+    /** @var array<mixed> */
+    private array $pdo_options;
+    private \PDO $connection;
     // private $sourceDBTable;
     protected static string $table;
-    // private $recordsLimit; //TODO: implement getter/setter
 
     public function __construct()
     {
@@ -45,12 +46,12 @@ class Database
     /**
      * Set the DB connection
      */
-    public function setConnection()
+    public function setConnection(): void
     {
         try {
             $this->connection = new \PDO($this->dsn, $this->user, $this->password, $this->pdo_options);
         } catch (\PDOException $e) {
-            print "Database Connection Error: " . $e->getMessage();
+            error_log("Database Connection Error: " . $e->getMessage());
             die();
         }
     }
@@ -76,9 +77,8 @@ class Database
     /**
      * Get the last record ID from the table
      * @return int|string
-     * @return array
      */
-    public function getLastRecordId(): int|string|array
+    public function getLastRecordId(): int|string
     {
         $sql = "SELECT id FROM {$this::getTable()} ORDER BY id DESC LIMIT 1";
         $id = $this->getConnection()->query($sql)->fetch(\PDO::FETCH_COLUMN, 0);
@@ -88,7 +88,7 @@ class Database
 
      /**
      * Get the last record
-     * @return array
+     * @return array<mixed> array
      */
     public function getLastRecord(): array
     {
@@ -104,7 +104,7 @@ class Database
 
     /**
      * Get data to be displayed
-     * @return array
+     * @return array<mixed> array
      */
     public function all(): array
     {
@@ -118,7 +118,7 @@ class Database
 
     /**
      * Save record
-     * @param array $post
+     * @param array<mixed> $post
      * @return bool | string | null
      */
     public function save(array $post): bool|string|null
@@ -133,12 +133,12 @@ class Database
             return null;
         }
 
-        $sql = "INSERT INTO {$this::getTable()} (firstName, gender, probability, counter, timestamp)
-                      VALUES(:name, :gender, :probability, :count, now())";
-
-        $pdoStatement = $this->connection->prepare($sql);
-
         try {
+            $sql = "INSERT INTO {$this::getTable()} (firstName, gender, probability, counter, timestamp)
+                          VALUES(:name, :gender, :probability, :count, now())";
+
+            $pdoStatement = $this->connection->prepare($sql);
+
             $dataSaved = $pdoStatement->execute([
                                          ':name' => $post['name'],
                                          ':gender' => $post['gender'],
@@ -149,10 +149,11 @@ class Database
                 return $this->connection->lastInsertId();
             }
         } catch (\Throwable $th) {
-            echo json_encode(["Error saving the data: " => $th->getMessage()]);
+            error_log("Error saving to database: " . $th->getMessage());
+            echo json_encode(["Error" => "Error saving to database"]);
         }
 
-        return $dataSaved;
+        return false;
     }
 
     /**
@@ -170,7 +171,12 @@ class Database
         return $stmt->rowCount() > 0;
     }
 
-    public function validName($name)
+    /**
+     * Validate name
+     * @param string $name
+     * @return bool
+     */
+    public function validName(string $name): bool
     {
         $validator = new Validator();
 

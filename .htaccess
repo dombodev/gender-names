@@ -23,7 +23,12 @@ Options -Indexes
 RewriteRule ^(private|classes|_apache|_mysql|config|resources|vendor)/ - [F]
 
 # Deny access to certain file types
-<FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|xml|php~|phps|php5|php7|php8)$">
+<FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|xml|dist|neon|example|php~|phps|php5|php7|php8)$">
+    Require all denied
+</FilesMatch>
+
+# Prevent accessing specific file
+<FilesMatch ^(Dockerfile)$>
     Require all denied
 </FilesMatch>
 
