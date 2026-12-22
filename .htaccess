@@ -1,3 +1,10 @@
+# Refuse hidden files (.git, .env), internal folders and bootstrap.php.
+# Kept first and outside IfModule, so no later rule can serve them.
+RewriteEngine On
+RewriteRule (^|/)\.(?!well-known/) - [F]
+RewriteRule ^(Classes|tests|resources|vendor|_apache|_mysql)(/|$) - [F]
+RewriteRule ^bootstrap(\.php)?$ - [F]
+
 # Enable Rewrite Engine
 <IfModule mod_rewrite.c>
     # Priority waterfall, declared first ^priority
@@ -18,9 +25,6 @@
 
 # Deny directory listing
 Options -Indexes
-
-# Block access to specific directories
-RewriteRule ^(private|classes|_apache|_mysql|config|resources|vendor)/ - [F]
 
 # Deny access to certain file types
 <FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|xml|dist|neon|example|php~|phps|php5|php7|php8)$">

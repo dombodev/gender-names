@@ -64,31 +64,52 @@
 <!-- GETTING STARTED -->
 ## Getting Started
 
+Run it with Docker, or on a local PHP and MySQL setup.
+
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 <!-- INSTALLATION -->
 ### Installation
-1. **Clone the repository**: into your local machine server directory /gender-names
-- [git clone https://gitlab.com/dobodev/gender-names/](https://gitlab.com/dobodev/gender-names)
-2. **Navigate to the project directory**:
-- cd gender-names
-3. Rename the file [.env.example] => [.env]
-4. Set the correct environment variables into the [.env] file
+1. Clone the repository from [GitLab](https://gitlab.com/dobodev/gender-names) and enter it:
+   ```bash
+   git clone https://gitlab.com/dobodev/gender-names.git
+   cd gender-names
+   ```
+2. Create the environment file and adjust the values if needed:
+   ```bash
+   cp .env.example .env
+   ```
 
-### localhost || VM
-**Database Setup**:
-- import database dump from *_mysql/* folder
+### Docker
+Requires Docker Engine or Docker Desktop.
 
-**Install Prerequisites**
-- cd project root/ =>  composer dump-autolad, so we can use the composer's autoloader for our classes
-- cd project root/ => composer update to install required dependencies
+```bash
+docker compose up --build
+```
 
-**Serve the app**
--- Run your local server in the app root directory
+Open http://localhost:8008/. The database is imported from `_mysql/` on the first run.
 
-### Dockerize (assuming the host machine has installed Docker Engine && || Docker Desktop)
-- **docker compose up --build**
-- *(default run setup): go to  http://localhost:8008/*
+### Local server or VM
+Requires PHP 8.2+ (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with `mod_rewrite`.
+
+1. Import the dump from `_mysql/` into your database and set `DB_HOST` and the other `DB_*` values in `.env`.
+2. Install the dependencies:
+   ```bash
+   composer install
+   ```
+3. Serve the project root with Apache.
+
+### Checks
+
+| Command | What it does |
+|---|---|
+| `composer phpcs` | Check the PHP code against PSR-12 |
+| `composer phpcbf` | Fix what can be fixed automatically |
+| `composer phpstan` | Static analysis |
+| `composer test` | All tests; the integration tests call the live Genderize API |
+| `composer test -- tests/Unit` | Unit tests only |
+
+With Docker, prefix a command with `docker compose exec gender_names_php_apache`. The image holds a copy of the code, so rebuild after changing files.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 

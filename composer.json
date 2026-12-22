@@ -6,8 +6,10 @@
         }
     },
     "scripts": {
-        "phpcs": "phpcs --standard=.phpcs.xml  --colors -p -s /var/www/html/gender-names/",
-        "phpcbf": "phpcb --standard=PSR12 --colors -p -s /var/www/html/gender-names/"
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf",
+        "phpstan": "phpstan analyse",
+        "test": "phpunit"
     },
     "require": {
         "vlucas/phpdotenv": "^5.6"

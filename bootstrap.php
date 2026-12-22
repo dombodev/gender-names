@@ -5,7 +5,8 @@ session_start();
 require __DIR__ . '/vendor/autoload.php';
 
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-$dotenv->load();
+// Docker passes the variables in (compose env_file), so the file is optional
+$dotenv->safeLoad();
 
 // Dev environment error reporting
 if ($_ENV['APP_ENV'] === 'DEV') {
