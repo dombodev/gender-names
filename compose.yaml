@@ -8,6 +8,7 @@ services:
     image: gender_names_php_apache
     container_name: gender_names_php_apache_container
     restart: unless-stopped
+    env_file: .env
     environment:
       - DB_HOST=${DB_HOST}
       - DB_PORT=${DB_PORT}

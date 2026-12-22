@@ -12,10 +12,11 @@
     <!-- Exclude specific sniffs -->
     <!-- <exclude name="Generic.PHP.LowerCaseConstant"/> -->
 
-    <!-- File extensions to check -->
-    <file>**/*.php</file>
-    <file>**/*.js</file>
-    <file>**/*.css</file>
+    <!-- Check every PHP file under the project root (phpcs does not expand globs) -->
+    <file>.</file>
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
 
     <!-- Ignore vendor and node_modules directories -->
     <exclude-pattern>*/vendor/*</exclude-pattern>
