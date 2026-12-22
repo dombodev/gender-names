@@ -12,12 +12,13 @@ $(document).ready(function () {
 $('#search_form').on('submit', function (event) {
     event.preventDefault();
 
-    var searchName = $('#search_input').val().trim();
+    // NFC: some keyboards and copied text send "ö" as two characters
+    var searchName = $('#search_input').val().trim().normalize('NFC');
 
     $('#search_status').children().prop('hidden', true);
 
-    if (!/^[a-z]{3,25}$/i.test(searchName)) {
-        showSearchMessage('Enter one first name: letters A-Z only, 3 to 25 characters.');
+    if (!/^[a-zà-öø-ÿœšž]{3,25}$/i.test(searchName)) {
+        showSearchMessage('Enter one first name: letters only (accents are fine), 3 to 25 characters.');
         $('#search_input').trigger('focus');
         return;
     }

@@ -14,12 +14,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     return;
 }
 
-$name = ucfirst(trim((string) ($_POST['search'] ?? '')));
+$name = trim((string) ($_POST['search'] ?? ''));
+$name = mb_strtoupper(mb_substr($name, 0, 1)) . mb_substr($name, 1);
 $database = new Database();
 
 if (!$database->validName($name)) {
     http_response_code(422);
-    echo json_encode(['message' => 'Enter one first name: letters A-Z only, 3 to 25 characters.']);
+    echo json_encode(['message' => 'Enter one first name: letters only (accents are fine), 3 to 25 characters.']);
     return;
 }
 

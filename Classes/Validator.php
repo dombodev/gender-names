@@ -23,8 +23,8 @@ class Validator
      */
     public function hasNoIllegalCharacters(string $value): bool
     {
-        // Define the pattern for allowed characters (alphanumeri)
-        $pattern = "/^[a-zA-Z]+$/";
+        // Latin letters including accented ones (Jörg, René), limited to what the latin1 name column can store
+        $pattern = '/^[a-zA-ZÀ-ÖØ-öø-ÿŒœŠšŽžŸ]+$/uD';
         return preg_match($pattern, $value) === 1;
     }
 
@@ -38,7 +38,7 @@ class Validator
      */
     public function isLengthBetween(string $value, int $min, int $max): bool
     {
-        $length = strlen($value);
+        $length = mb_strlen($value);
         return $length >= $min && $length <= $max;
     }
 
