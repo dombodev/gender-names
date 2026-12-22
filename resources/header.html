@@ -1,11 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <title>Gender type for names</title>
+<head>
+    <title>Gender Names – check the gender of a first name</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css" integrity="sha384-MCw98/SFnGE8fJT3GXwEOngsV7Zt27NXFoaoApmYm81iuXoPkFOJwJ8ERdknLPMO" crossorigin="anonymous">
-	<link rel="stylesheet" href="/public/styles/style.css" type="text/css">
-  <link rel="icon" type="image/x-icon" href="/public/images/gender.png">
-  </head>
-  <body>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Look up the gender of a first name, store the result and export it to CSV. Hand-built in plain PHP.">
+    <link rel="icon" type="image/svg+xml" href="/public/images/logo.svg">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.2/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/space-grotesk@5.3.0/index.css">
+    <link rel="stylesheet" href="/public/styles/style.css?v=<?= filemtime('public/styles/style.css') ?>">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
+        <a class="brand" href="/">
+            <img src="/public/images/logo.svg" alt="" width="32" height="32">
+            Gender Names
+        </a>
+        <nav class="d-flex gap-4" aria-label="Main">
+            <a class="site-link" href="#how">How it works</a>
+            <a class="site-link" href="https://gitlab.com/dobodev/gender-names">Source on GitLab</a>
+        </nav>
+    </div>
+</header>

@@ -2,23 +2,63 @@
 
 header("Content-type: application/json; charset=utf-8");
 
-// session_start();
 require __DIR__ . '/../bootstrap.php';
 
 use Classes\Api;
+use Classes\Database;
 
 // Only POST requests are accepted
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    die('Only POST requests are accepted');
+    http_response_code(405);
+    echo json_encode(['message' => 'Only POST requests are accepted']);
+    return;
 }
 
-$api = new Api();
+$name = ucfirst(trim((string) ($_POST['search'] ?? '')));
+$database = new Database();
 
-$searchName = $_POST['search'];
+if (!$database->validName($name)) {
+    http_response_code(422);
+    echo json_encode(['message' => 'Enter one first name: letters A-Z only, 3 to 25 characters.']);
+    return;
+}
 
-$arr = explode(' ', $searchName);
-$response = $api->requestGenderizeIO($arr);
+// Names we already have are answered from the database, the API has a small daily quota
+$stored = $database->find($name);
+if ($stored !== null) {
+    echo json_encode([
+        'id' => $stored['id'],
+        'name' => $stored['firstName'],
+        'gender' => $stored['gender'],
+        'probability' => (float) $stored['probability'],
+        'count' => (int) $stored['counter'],
+        'status' => 'exists'
+    ]);
+    return;
+}
 
-// Http response
-http_response_code(200);
+try {
+    $response = (new Api())->requestGenderizeIO([$name]);
+} catch (\RuntimeException $e) {
+    http_response_code($e->getCode());
+    echo json_encode(['message' => $e->getMessage()]);
+    return;
+}
+
+$response['status'] = 'rejected';
+
+if ($response['eligible']) {
+    $id = $database->save($response);
+
+    if (!$id) {
+        http_response_code(500);
+        echo json_encode(['message' => 'The name could not be saved, please try again.']);
+        return;
+    }
+
+    http_response_code(201);
+    $response['id'] = (int) $id;
+    $response['status'] = 'stored';
+}
+
 echo json_encode($response);
