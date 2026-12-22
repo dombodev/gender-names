@@ -70,9 +70,9 @@ Run it with Docker, or on a local PHP and MySQL setup.
 
 <!-- INSTALLATION -->
 ### Installation
-1. Clone the repository from [GitLab](https://gitlab.com/dobodev/gender-names) and enter it:
+1. Clone the repository from [GitHub](https://github.com/dombodev/gender-names) and enter it:
    ```bash
-   git clone https://gitlab.com/dobodev/gender-names.git
+   git clone https://github.com/dombodev/gender-names.git
    cd gender-names
    ```
 2. Create the environment file and adjust the values if needed:
