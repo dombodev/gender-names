@@ -1,91 +1,138 @@
-<div class="container">
+<main class="container py-4 py-md-5">
 
-    <h1 class="d-flex justify-content-center" id="projectName"><<< Check the gender of a name >>></h1>
+    <section class="mb-4">
+        <h1>Which gender is a first name?</h1>
+        <p class="lead-text">
+            Look up any first name against <a href="https://genderize.io/">genderize.io</a>. Names with a probability
+            above 50% are validated and stored in MySQL, ready to browse or export as CSV.
+        </p>
+    </section>
 
-    <!-- Sticky navbar -->
-    <nav class="navbar navbar-light bg-light d-flex flex-row justify-content-center" id="header">
-        <div class="row text-center">
-            <ul>
-                <li class="p-2"> Web interface for checking the gender of a name, via consumed public API</li>
-                <li class="p-2">Storing data in a database</li>
-                <li class="p-2">Validating and storing only the eligible names</li>
-                <li class="p-2">AJAX data loading</li>
-                <li class="p-2">Exporting data to CSV</li>
-            </ul>
-        </div>
-    </nav>
-
-        <div class="col text-center">
-            <button type="button" class="btn btn-primary p-2" id="data_loader"
-                onclick="loadDB()">
-                Process names from DB source
-            </button>
-        </div>
-        <div class="col text-center">
-            <p> or search a name you want</p>
-        </div>
-        <div class="col text-center">
-            <input type="search" name="search" class="form-control" id="search_input" placeholder="Enter name...">
-            <button type="submit" class="btn btn-warning p-2" id="search_btn">
-                Search
-            </button>
-        </div>
-
-    <!-- The table with the data -->
-    <table class="table table-striped table-dark">
-        <thead class="sticky-top" id="tableHeader">
-            <tr>
-                <th scope="col">#</th>
-                <th scope="col">Name</th>
-                <th scope="col">Gender</th>
-                <th scope="col">Probability</th>
-                <th scope="col">Counter</th>
-            </tr>
-        </thead>
-        <tbody id="tbody_data">
-        </tbody>
-    </table>
-
-    <input class="btn btn-info" type="reset" value="Go To Top" id="scrollTop" onclick="goToTop()">
-
-    <!-- <form action="Api/export.php" method="POST" id="exportToCSV"> -->
-    <form action="/export" method="POST" id="exportToCSV">
-        <input class="btn btn-danger" type="submit" value="Export CSV" class="export" id="exportBtn" name="export">
-    </form>
-
-    <!-- Modal with data -->
-    <div id="dataModal" class="modal fade" role="dialog">
-        <div class="modal-dialog">
-            <!-- Modal content-->
-            <div class="modal-content">
-                <div class="modal-body">
-                    <div id="input-data">
-                        <label for="data-name">Name</label>
-                        <input type="text" readonly id="data-name" name="data-name"></input><br/>
-                        <label for="data-gender">Gender</label>
-                        <input type="text" readonly style="font:20px Verdana bold" id="data-gender"></input><br/>
-                        <label for="data-probability">Probability</label>
-                        <input type="text" readonly style="font:20px Verdana bold" id="data-probability"></input><br/>
-                        <label for="data-count">Counter</label>
-                        <input type="text" readonly style="font:20px Verdana bold" id="data-count"></input>
+    <section class="row g-4 mb-4">
+        <!-- Search a single name -->
+        <div class="col-lg-7">
+            <div class="panel h-100 p-4">
+                <form id="search_form" novalidate>
+                    <label class="panel-title mb-2" for="search_input">Search a name</label>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <input type="search" name="search" class="form-control form-control-lg" id="search_input"
+                            placeholder="e.g. Maria" maxlength="25" autocomplete="off" aria-describedby="search_hint">
+                        <button type="submit" class="btn btn-primary btn-lg text-nowrap" id="search_btn">Check name</button>
                     </div>
-                    <div id="no-data">
-                        <p>No more record to load from the source database</p>
+                    <p class="hint mt-2 mb-0" id="search_hint">Letters A–Z only, 3 to 25 characters.</p>
+                </form>
+
+                <div id="search_status" role="status">
+                    <p class="result-placeholder hint" id="search_placeholder">The gender, probability and sample size show up here.</p>
+
+                    <!-- Loader animation -->
+                    <div id="container-loader" hidden>
+                        <span class="visually-hidden">Checking the name</span>
+                        <div class="orange"></div>
+                        <div class="blue"></div>
+                        <div class="orange"></div>
+                        <div class="blue"></div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+
+                    <div class="result" id="search_result" hidden>
+                        <div>
+                            <div class="result-name" id="data-name"></div>
+                            <div class="hint" id="data-note"></div>
+                        </div>
+                        <div class="text-sm-end">
+                            <span class="gender-badge" id="data-gender"></span>
+                            <div class="fw-semibold mt-1" id="data-probability"></div>
+                        </div>
+                    </div>
+
+                    <p class="message" id="search_message" hidden></p>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Loader animation -->
-    <div id="container-loader">
-        <div class="yellow"></div>
-        <div class="red"></div>
-        <div class="blue"></div>
-        <div class="violet"></div>
-    </div>
+        <!-- Process names from the source table -->
+        <div class="col-lg-5">
+            <div class="panel h-100 p-4 d-flex flex-column gap-3">
+                <h2 class="panel-title mb-0">Process the source table</h2>
+                <p class="hint mb-0">
+                    Takes the next full name from the <code>people</code> table, splits it into parts and stores the
+                    ones that are first names with a probability of at least 95%.
+                </p>
+                <div class="batch-log" id="process_status" role="status">
+                    <div>Dr. Hans-Michael Gerbert</div>
+                    <div class="hint">becomes Dr. · Hans · Michael · Gerbert</div>
+                </div>
+                <button type="button" class="btn btn-soft mt-auto" id="data_loader">Process next name</button>
+            </div>
+        </div>
+    </section>
 
-  </div>
+    <!-- The table with the data -->
+    <section class="panel mb-5" aria-labelledby="names_title">
+        <div class="toolbar">
+            <div class="d-flex align-items-baseline gap-2">
+                <h2 id="names_title">Stored names</h2>
+                <span class="hint" id="names_total"></span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <div class="d-flex gap-2" id="gender_filter" role="group" aria-label="Filter by gender">
+                    <button type="button" class="chip" data-gender="" aria-pressed="true">All</button>
+                    <button type="button" class="chip" data-gender="female" aria-pressed="false">Female</button>
+                    <button type="button" class="chip" data-gender="male" aria-pressed="false">Male</button>
+                </div>
+                <a class="chip chip-outline" href="/export">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
+                    Export CSV
+                </a>
+            </div>
+        </div>
+
+        <table class="names-table">
+            <thead>
+                <tr>
+                    <th scope="col" class="col-id">#</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Gender</th>
+                    <th scope="col">Probability</th>
+                    <th scope="col" class="text-end">Sample size</th>
+                </tr>
+            </thead>
+            <tbody id="tbody_data"></tbody>
+        </table>
+
+        <div class="empty-state" id="names_empty" hidden>
+            <img src="/public/images/empty.svg" alt="" width="200" height="120">
+            <p class="mb-0">No names here yet. Search for one above.</p>
+        </div>
+
+        <div class="table-footer">
+            <span class="hint" id="names_showing" role="status"></span>
+            <button type="button" class="btn btn-quiet" id="load_more" hidden>Load more</button>
+        </div>
+    </section>
+
+    <section id="how">
+        <h2 class="mb-3">How it works</h2>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="panel h-100 p-4">
+                    <h3>1. Ask the API</h3>
+                    <p class="hint mb-0">A cURL request to genderize.io returns gender, probability and sample size. Names already stored skip this step.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="panel h-100 p-4">
+                    <h3>2. Validate</h3>
+                    <p class="hint mb-0">Letters only, 3 to 25 characters, a clear enough probability, and not stored before.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="panel h-100 p-4">
+                    <h3>3. Store and export</h3>
+                    <p class="hint mb-0">PDO prepared statements write to MySQL. One click downloads the whole table as CSV.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>

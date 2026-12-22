@@ -17,8 +17,8 @@ class Database
     /** @var array<mixed> */
     private array $pdo_options;
     private \PDO $connection;
-    // private $sourceDBTable;
     protected static string $table;
+    protected static string $sourceTable;
 
     public function __construct()
     {
@@ -29,6 +29,7 @@ class Database
         $this->password = $_ENV['DB_PASSWORD'];
         $this->port = $_ENV['DB_PORT'];
         self::$table = 'filtered_names';
+        self::$sourceTable = 'people';
 
         $this->dsn = $this->driver . ':dbname=' . $this->database . ';host=' . $this->host .
         ';port=' . $this->port . ';charset=utf8';
@@ -108,12 +109,99 @@ class Database
      */
     public function all(): array
     {
-        // $dbSource = $this->setSourceDBTable('filtered_names');
-
         $sql = "SELECT id, firstName, gender, probability, counter FROM {$this::getTable()}";
         $result = $this->getConnection()->query($sql, \PDO::FETCH_ASSOC);
 
         return $result->fetchAll();
+    }
+
+    /**
+     * Get one page of names, newest first
+     * @param string|null $gender only this gender, null for all
+     * @param int|null $beforeId continue after this record, null for the first page
+     * @param int $limit
+     * @return array<mixed>
+     */
+    public function page(?string $gender, ?int $beforeId, int $limit): array
+    {
+        $sql = "SELECT id, firstName, gender, probability, counter
+            FROM {$this::getTable()}
+            WHERE (:anyGender = 1 OR gender = :gender) AND id < :beforeId
+            ORDER BY id DESC
+            LIMIT :limit";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':anyGender', (int) ($gender === null), \PDO::PARAM_INT);
+        $stmt->bindValue(':gender', (string) $gender);
+        $stmt->bindValue(':beforeId', $beforeId ?? PHP_INT_MAX, \PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Count the stored names
+     * @param string|null $gender only this gender, null for all
+     * @return int
+     */
+    public function count(?string $gender): int
+    {
+        $sql = "SELECT COUNT(*) FROM {$this::getTable()} WHERE :anyGender = 1 OR gender = :gender";
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':anyGender', (int) ($gender === null), \PDO::PARAM_INT);
+        $stmt->bindValue(':gender', (string) $gender);
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Find a stored name
+     * @param string $name
+     * @return array<mixed>|null
+     */
+    public function find(string $name): ?array
+    {
+        $sql = "SELECT id, firstName, gender, probability, counter
+            FROM {$this::getTable()}
+            WHERE firstName = :name
+            ORDER BY id DESC
+            LIMIT 1";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute([':name' => $name]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+    /**
+     * Get the full names that follow the given source row
+     * @param int $afterId
+     * @param int $limit
+     * @return array<mixed>
+     */
+    public function getSourceRows(int $afterId, int $limit): array
+    {
+        $sql = "SELECT id, name FROM " . self::$sourceTable . " WHERE id > :afterId ORDER BY id LIMIT :limit";
+
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':afterId', $afterId, \PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Get the last source row that gave us a stored name, 0 if there is none
+     * @return int
+     */
+    public function getLastSourceId(): int
+    {
+        $sql = "SELECT MAX(CAST(person_id AS UNSIGNED)) FROM {$this::getTable()}";
+
+        return (int) $this->getConnection()->query($sql)->fetchColumn();
     }
 
     /**
@@ -134,12 +222,13 @@ class Database
         }
 
         try {
-            $sql = "INSERT INTO {$this::getTable()} (firstName, gender, probability, counter, timestamp)
-                          VALUES(:name, :gender, :probability, :count, now())";
+            $sql = "INSERT INTO {$this::getTable()} (person_id, firstName, gender, probability, counter, timestamp)
+                          VALUES(:person_id, :name, :gender, :probability, :count, now())";
 
             $pdoStatement = $this->connection->prepare($sql);
 
             $dataSaved = $pdoStatement->execute([
+                                         ':person_id' => $post['person_id'] ?? null,
                                          ':name' => $post['name'],
                                          ':gender' => $post['gender'],
                                          ':probability' => $post['probability'],
@@ -150,7 +239,6 @@ class Database
             }
         } catch (\Throwable $th) {
             error_log("Error saving to database: " . $th->getMessage());
-            echo json_encode(["Error" => "Error saving to database"]);
         }
 
         return false;

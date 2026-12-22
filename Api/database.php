@@ -4,107 +4,48 @@ header("Content-type: application/json; charset=utf-8");
 
 require __DIR__ . '/../bootstrap.php';
 
+use Classes\Api;
 use Classes\Database;
-
-$database = new Database();
+use Classes\NameProcessor;
 
 // Only POST requests are accepted
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    die('Only POST requests are accepted');
-}
-
-// Save to DB
-if ($_POST['save'] === "true") {
-    if (isset($_POST['name']) && isset($_POST['gender']) && isset($_POST['probability']) && isset($_POST['count'])) {
-        $post['name'] = $_POST['name'];
-        $post['gender'] = $_POST['gender'];
-        $post['probability'] = $_POST['probability'];
-        $post['count'] = $_POST['count'];
-
-        // Save record
-        $lastID = $database->save($post);
-
-        if ($lastID === null) {
-            http_response_code(202);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Name already exists'
-            ]);
-            return;
-        }
-
-        // Invalid name
-        if (!$lastID) {
-            http_response_code(202);
-            echo json_encode([
-                'success' => false,
-                'message' => 'Invalid name'
-            ]);
-            return;
-        }
-
-        // Success
-        http_response_code(201);
-        echo json_encode([
-            'success' => true,
-            'lastID' => $lastID
-        ]);
-    }
-
+    http_response_code(405);
+    echo json_encode(['message' => 'Only POST requests are accepted']);
     return;
 }
 
-// Load data
-if ($_POST['save'] === "false") {
-    $initialize = $_POST['initialize'] ?? false;
+$database = new Database();
 
-    $lastID = $database->getLastRecordId();
+// Process the next names from the source table
+if (($_POST['process'] ?? '') === 'true') {
+    // The session remembers rows that gave no new names, the database only knows those that did
+    $afterId = max($_SESSION['lastSourceId'] ?? 0, $database->getLastSourceId());
 
-    // Initial loading all data
-    if ($initialize === "true") {
-        $data = $database->all();
-        // $_SESSION['load'] = true;
-        $_SESSION['lastID'] = $lastID;
-        $_SESSION['initialized'] = true;
-
-        http_response_code(200);
-        echo json_encode([
-            'data' => $data,
-            'lastID' => $lastID,
-            'load' => true,
-            'initialized' => $initialize
-
-        ]);
+    try {
+        $result = (new NameProcessor($database, new Api()))->processNext($afterId);
+    } catch (\RuntimeException $e) {
+        http_response_code($e->getCode());
+        echo json_encode(['message' => $e->getMessage()]);
         return;
     }
 
-    // No new data, no init
-    if (isset($_SESSION['lastID']) && $_SESSION['lastID'] === $lastID) {
-        // $_SESSION['load'] = false;
+    $_SESSION['lastSourceId'] = $result['lastId'];
 
-        http_response_code(200);
-        echo json_encode([
-            'data' => [],
-            'lastID' => $lastID,
-            'load' => false,
-            'session' => 'we got session lastID'
-        ]);
-        return;
-    }
-
-    // Get last record data && set session && append only the {new data}
-    $data = $database->getLastRecord();
-    if ($_SESSION['lastID'] < $data['id']) {
-        $_SESSION['lastID'] = $data['id'];
-        $_SESSION['load'] = true;
-
-        http_response_code(200);
-        echo json_encode([
-            'data' => $data,
-            'lastID' => $lastID,
-            'load' => true,
-            'session' => 'all data'
-        ]);
-        // return;
-    }
+    echo json_encode($result);
+    return;
 }
+
+// Load one page of the stored names
+$perPage = 20;
+$gender = in_array($_POST['gender'] ?? '', ['male', 'female'], true) ? $_POST['gender'] : null;
+$beforeId = filter_var($_POST['before'] ?? null, FILTER_VALIDATE_INT) ?: null;
+
+// One extra record tells us if there is a next page
+$data = $database->page($gender, $beforeId, $perPage + 1);
+
+echo json_encode([
+    'data' => array_slice($data, 0, $perPage),
+    'total' => $database->count($gender),
+    'hasMore' => count($data) > $perPage
+]);
