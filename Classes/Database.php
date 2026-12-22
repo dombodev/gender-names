@@ -20,6 +20,9 @@ class Database
     protected static string $table;
     protected static string $sourceTable;
 
+    // The column's own collation takes "Günter" for "Gynter" and "René" for "Rene"; this one only ignores case
+    private const NAME_MATCHES = 'CONVERT(firstName USING utf8mb4) COLLATE utf8mb4_0900_as_ci = :name';
+
     public function __construct()
     {
         $this->driver = $_ENV['DB_CONNECTION_DRIVER'];
@@ -165,7 +168,7 @@ class Database
     {
         $sql = "SELECT id, firstName, gender, probability, counter
             FROM {$this::getTable()}
-            WHERE firstName = :name
+            WHERE " . self::NAME_MATCHES . "
             ORDER BY id DESC
             LIMIT 1";
 
@@ -252,7 +255,7 @@ class Database
      */
     public function exists($name)
     {
-        $sql = "SELECT id FROM {$this::getTable()} WHERE firstName = :name";
+        $sql = "SELECT id FROM {$this::getTable()} WHERE " . self::NAME_MATCHES;
         $stmt = $this->getConnection()->prepare($sql);
         $stmt->execute([':name' => $name]);
 
