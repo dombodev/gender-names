@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push * main)",
+      "Bash(git push * HEAD:main)",
+      "Bash(git push origin main)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(git -c core.hooksPath*)",
+      "Bash(gh pr merge*)",
+      "Bash(* migrate:fresh*)",
+      "Bash(* migrate:refresh*)",
+      "Bash(* migrate:reset*)",
+      "Bash(* db:wipe*)",
+      "Bash(* DROP DATABASE*)",
+      "Bash(* DROP TABLE*)",
+      "Bash(* TRUNCATE*)",
+      "Bash(* down -v*)",
+      "Bash(* down * -v*)",
+      "Bash(* down --volumes*)",
+      "Bash(* down * --volumes*)",
+      "Bash(docker volume rm*)",
+      "Bash(docker volume prune*)",
+      "Bash(docker system prune*)"
+    ]
+  }
+}

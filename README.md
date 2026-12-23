@@ -113,8 +113,9 @@ Requires PHP 8.2+ (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with
 | `composer phpstan` | Static analysis |
 | `composer test` | All tests; the integration tests call the live Genderize API |
 | `composer test -- tests/Unit` | Unit tests only |
+| `ops/gate.sh` | Code style, static analysis and unit tests on the current code, in Docker |
 
-With Docker, prefix a command with `docker compose exec gender_names_php_apache`. The image holds a copy of the code, so rebuild after changing files.
+With Docker, prefix a `composer` command with `docker compose exec gender_names_php_apache`. The image holds a copy of the code, so rebuild after changing files.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
