@@ -148,8 +148,18 @@ final class DatabaseTest extends TestCase
 
         $this->assertSame(
             ['id', 'firstName', 'gender', 'probability', 'counter'],
-            array_keys($this->database->all()[0])
+            array_keys($this->database->all(null)[0])
         );
+    }
+
+    public function testAllFollowsTheGender(): void
+    {
+        $this->store('Anna');
+        $this->store('Paul', 'male');
+        $this->store('Clara');
+
+        $this->assertSame(['Anna', 'Paul', 'Clara'], array_column($this->database->all(null), 'firstName'));
+        $this->assertSame(['Anna', 'Clara'], array_column($this->database->all('female'), 'firstName'));
     }
 
     public function testSourceRowsContinueAfterTheGivenRow(): void

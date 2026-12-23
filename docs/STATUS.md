@@ -7,7 +7,7 @@
 ## Now
 
 - The app works: search, processing the source table, filtering, CSV export.
-- Work goes in rounds: one backlog item, one branch, one PR.
+- Work goes in rounds: one item, one branch, one PR to `main`.
 - Open, on GitHub: protect `main` (Settings → Branches).
 - Open, on each existing database: `ops/backup.sh`, then
   `_mysql/migrations/2026-12-23_unique_names.sql`. Until then the app works, but
@@ -15,6 +15,7 @@
 
 ## Done
 
+- Round 7: the CSV export follows the gender filter.
 - Round 6: unknown URLs answer 404 with a page in the site's style.
 - Round 5: each name is stored once, enforced by a unique index; backup and
   restore scripts.
@@ -25,11 +26,8 @@
 
 ## Next
 
-- **Step:** Round 7, export follows the filter
-- **Read:** `docs/plans/0002-rounds.md`
-- **Model:** sonnet / medium
-- **Opening line:** "Read AGENTS.md, docs/STATUS.md and
-  docs/plans/0002-rounds.md, then run the rounds from the first open one."
+- All rounds are done and nothing else is planned. New work starts as a new
+  plan in `docs/plans/`; ideas are under Parked.
 
 ## Rounds
 
@@ -41,7 +39,7 @@
 | 4 | Real database tests | done |
 | 5 | No duplicate names (migration) | done, to run on existing databases |
 | 6 | 404 for unknown URLs | done |
-| 7 | Export follows the gender filter | open |
+| 7 | Export follows the gender filter | done |
 
 ## Parked
 
