@@ -5,13 +5,13 @@
     <img src="public/images/logo.svg" alt="Logo" width="80" height="80">
   </a>
 
-  <h3 align="center">Gender name</h3>
+  <h1 align="center">Gender Names</h1>
 
-  <!-- <p align="center">
-    Web interface for checking the gender of a name, via consumed public API. Storing data in a database.
-    Validating and storing only the eligible names. AJAX data loading. Exporting data to CSV
+  <p align="center">
+    Look up the gender of a first name, store the clear results and export them as CSV.
     <br />
-  </p> -->
+    Plain PHP and MySQL, no framework.
+  </p>
 </div>
 
 <!-- TABLE OF CONTENTS -->
@@ -33,28 +33,31 @@
     <li><a href="#contact">Contact</a></li>
     <li><a href="#acknowledgments">Acknowledgments</a></li>
   </ol>
+</details>
 
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 <p align="center">
-  <img src="public/images/screenshot.png" alt="Desktop view: name search, source table processing and the stored names" width="72%" valign="top">
-  <img src="public/images/screenshot-phone.png" alt="Phone view of the name search" width="22%" valign="top">
+  <img src="public/images/screenshot.png" alt="Desktop view: the search result for Lisa, the source table panel and the stored names" width="74%" valign="top">
+  <img src="public/images/screenshot-phone.png" alt="Phone view: the search result for Lisa" width="22%" valign="top">
 </p>
 
-- **Web interface for checking the gender of a name, via consumed public API**
-- **Storing data in a database**
-- **Validating and storing only the eligible names**
-- **AJAX data loading**
-- **Exporting data to CSV**
+- **Search:** checks a first name against the public [genderize.io](https://genderize.io/) API and shows gender, probability and sample size
+- **Store:** saves only valid names with a clear result, each name once
+- **Process a source table:** splits full names into parts and keeps the ones that are first names
+- **Browse:** loads the names over AJAX, page by page, filtered by gender
+- **Export:** downloads the selected names as CSV
 
-The PHP core was written by hand between 2021 and 2024. The interface was refreshed in 2026 with AI assistance.
+<p align="center">
+  <img src="public/images/screenshot-filter.png" alt="The stored names filtered to female names, with the CSV export next to the filter" width="97%">
+</p>
 
-<!-- [![Product Name Screen Shot][product-screenshot]](https://github.com/DoychinBorisov84/gender-names/public/images/screenshot.png) -->
+Originally written by hand between 2021 and 2024. Modernized in 2026 with AI assistance: interface, error handling, tests and CI.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
-<!-- BULIT WITH -->
-### Built-With
+<!-- BUILT WITH -->
+### Built With
 * [![PHP][PHP.net]][PHP-url]
 * [![MySQL][MySQL.com]][MySQL-url]
 * [![Bootstrap][Bootstrap.com]][Bootstrap-url]
@@ -130,7 +133,6 @@ With Docker, prefix a `composer` command with `docker compose exec gender_names_
 <!-- ACKNOWLEDGMENTS -->
 ## Acknowledgments
 * <strong>Genderize IO</strong>: https://api.genderize.io
-<!-- * [Genderize IO](https://genderize.io/) -->
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -161,4 +163,3 @@ LinkedIn - [https://www.linkedin.com/in/doychin-borisov/](https://www.linkedin.c
 [HTML-url]: https://developer.mozilla.org/en-US/docs/Web/HTML
 
 [linkedin-url]: https://www.linkedin.com/in/doychin-borisov/
-[product-screenshot]: public/images/screenshot.png

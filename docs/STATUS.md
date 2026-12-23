@@ -15,6 +15,7 @@
 
 ## Done
 
+- Coloured background, and a README with current screenshots.
 - Round 7: the CSV export follows the gender filter.
 - Round 6: unknown URLs answer 404 with a page in the site's style.
 - Round 5: each name is stored once, enforced by a unique index; backup and

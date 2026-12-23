@@ -1,7 +1,9 @@
 :root {
-    --ground: #f7f7f5;
+    --ground: #e9edfb;
+    --glow-blue: #c3d5fb;
+    --glow-orange: #fcd9bd;
     --ink: #16181d;
-    --muted: #5b6170;
+    --muted: #525867;
     --line: #e6e6ea;
     --control-line: #8b8f9b;
     --quiet: #f1f1f4;
@@ -25,6 +27,17 @@ body {
     --bs-code-color: var(--ink);
     --bs-link-color-rgb: 59, 76, 202;
     --bs-link-hover-color-rgb: 42, 55, 153;
+
+    /* The two circles of the logo, as soft light behind the panels */
+    background-image:
+        radial-gradient(50rem 36rem at 0 6rem, var(--glow-blue), transparent),
+        radial-gradient(50rem 36rem at 100% 10rem, var(--glow-orange), transparent);
+    background-repeat: no-repeat;
+
+    /* Keeps the footer at the bottom of short pages */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 h1,
@@ -76,7 +89,7 @@ h3 {
 }
 
 .site-footer {
-    margin-top: 2rem;
+    margin-top: auto;
     font-size: .875rem;
     color: var(--muted);
     background: #fff;
@@ -282,7 +295,7 @@ h3 {
 .batch-log {
     padding: .8rem 1rem;
     font-size: .925rem;
-    background: var(--ground);
+    background: var(--quiet);
     border-radius: .6rem;
 }
 
