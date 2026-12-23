@@ -50,6 +50,22 @@ final class NameProcessorTest extends TestCase
         $this->assertSame(7, $result['lastId']);
     }
 
+    public function testNameStoredInTheMeantimeIsNotCountedAsSaved(): void
+    {
+        $api = $this->createStub(Api::class);
+        $api->method('requestNames')
+            ->willReturn([['name' => 'Hans', 'gender' => 'male', 'probability' => 0.99, 'count' => 10]]);
+        $database = $this->createStub(Database::class);
+        $database->method('getSourceRows')->willReturn([['id' => 1, 'name' => 'Hans']]);
+        $database->method('validName')->willReturn(true);
+        $database->method('save')->willReturn(null);
+
+        $result = (new NameProcessor($database, $api))->processNext(0);
+
+        $this->assertSame([['name' => 'Hans', 'status' => 'exists']], $result['parts']);
+        $this->assertSame(0, $result['saved']);
+    }
+
     public function testRowsWithNothingNewDoNotCallTheApi(): void
     {
         $api = $this->createMock(Api::class);

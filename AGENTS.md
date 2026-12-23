@@ -28,7 +28,7 @@ No framework, by design: don't add one.
 | `Api/` | AJAX endpoints (`api.php` search, `database.php` list and process) and the CSV export |
 | `Classes/` | The logic: `Api` (genderize.io), `Database` (PDO), `NameProcessor`, `Validator`, `ExportCSV`; `HttpException` for failures the visitor may read, `JsonError` answers them |
 | `public/` | JavaScript, styles, images |
-| `_mysql/` | The dump imported on the first run |
+| `_mysql/` | The dump imported on the first run; `migrations/` holds changes for existing databases, run by hand and included in the dump |
 
 ## Requirements
 
@@ -45,6 +45,8 @@ PHP, its extensions and Composer come from the `Dockerfile`.
 ```bash
 docker compose up -d --build   # start the stack on http://localhost:8008
 ops/gate.sh                    # local gate, all green before any handover; CI runs the same script
+ops/backup.sh                  # save the database to backups/ (not in git)
+ops/restore.sh                 # newest backup into a separate database, to check it
 ```
 
 ## Gotchas

@@ -2,7 +2,7 @@
 # Kept first and outside IfModule, so no later rule can serve them.
 RewriteEngine On
 RewriteRule (^|/)\.(?!well-known/) - [F]
-RewriteRule ^(Classes|tests|resources|vendor|_apache|_mysql)(/|$) - [F]
+RewriteRule ^(Classes|tests|resources|vendor|_apache|_mysql|backups|docs|ops)(/|$) - [F]
 RewriteRule ^bootstrap(\.php)?$ - [F]
 
 # Enable Rewrite Engine
