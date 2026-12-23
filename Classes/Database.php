@@ -49,6 +49,7 @@ class Database
 
     /**
      * Set the DB connection
+     * @throws HttpException when the database is down
      */
     public function setConnection(): void
     {
@@ -56,7 +57,7 @@ class Database
             $this->connection = new \PDO($this->dsn, $this->user, $this->password, $this->pdo_options);
         } catch (\PDOException $e) {
             error_log("Database Connection Error: " . $e->getMessage());
-            die();
+            throw new HttpException('The database is not available, please try again later.', 503);
         }
     }
 

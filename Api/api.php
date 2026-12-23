@@ -6,6 +6,11 @@ require __DIR__ . '/../bootstrap.php';
 
 use Classes\Api;
 use Classes\Database;
+use Classes\JsonError;
+
+// A printed warning would break the JSON
+ini_set('display_errors', '0');
+set_exception_handler(JsonError::respond(...));
 
 // Only POST requests are accepted
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -38,14 +43,7 @@ if ($stored !== null) {
     return;
 }
 
-try {
-    $response = (new Api())->requestGenderizeIO([$name]);
-} catch (\RuntimeException $e) {
-    http_response_code($e->getCode());
-    echo json_encode(['message' => $e->getMessage()]);
-    return;
-}
-
+$response = (new Api())->requestGenderizeIO([$name]);
 $response['status'] = 'rejected';
 
 if ($response['eligible']) {
