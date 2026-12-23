@@ -15,6 +15,7 @@
 
 ## Done
 
+- Round 6: unknown URLs answer 404 with a page in the site's style.
 - Round 5: each name is stored once, enforced by a unique index; backup and
   restore scripts.
 - Round 4: `Database` is tested against a real MySQL, in the gate and in CI.
@@ -24,7 +25,7 @@
 
 ## Next
 
-- **Step:** Round 6, 404 for unknown URLs
+- **Step:** Round 7, export follows the filter
 - **Read:** `docs/plans/0002-rounds.md`
 - **Model:** sonnet / medium
 - **Opening line:** "Read AGENTS.md, docs/STATUS.md and
@@ -39,7 +40,7 @@
 | 3 | Versions: PHP 8.5, Composer packages | done |
 | 4 | Real database tests | done |
 | 5 | No duplicate names (migration) | done, to run on existing databases |
-| 6 | 404 for unknown URLs | open |
+| 6 | 404 for unknown URLs | done |
 | 7 | Export follows the gender filter | open |
 
 ## Parked
