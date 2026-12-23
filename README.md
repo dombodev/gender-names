@@ -1,8 +1,8 @@
 <div id="top"></div>
 
 <div align="center">
-  <a href="https://github.com/DoychinBorisov84/gender-names/README.md">
-    <img src="public/images/gender.png" alt="Logo" width="80" height="80">
+  <a href="https://github.com/dombodev/gender-names">
+    <img src="public/images/logo.svg" alt="Logo" width="80" height="80">
   </a>
 
   <h3 align="center">Gender name</h3>
@@ -36,13 +36,18 @@
 
 <!-- ABOUT THE PROJECT -->
 ## About The Project
-![Screenshot](public/images/screenshot.png)
+<p align="center">
+  <img src="public/images/screenshot.png" alt="Desktop view: name search, source table processing and the stored names" width="72%" valign="top">
+  <img src="public/images/screenshot-phone.png" alt="Phone view of the name search" width="22%" valign="top">
+</p>
 
 - **Web interface for checking the gender of a name, via consumed public API**
 - **Storing data in a database**
 - **Validating and storing only the eligible names**
 - **AJAX data loading**
 - **Exporting data to CSV**
+
+The PHP core was written by hand between 2021 and 2024. The interface was refreshed in 2026 with AI assistance.
 
 <!-- [![Product Name Screen Shot][product-screenshot]](https://github.com/DoychinBorisov84/gender-names/public/images/screenshot.png) -->
 
