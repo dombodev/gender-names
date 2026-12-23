@@ -117,6 +117,14 @@ Requires PHP 8.5 (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with 
 
 With Docker, prefix a `composer` command with `docker compose exec gender_names_php_apache`. The image holds a copy of the code, so rebuild after changing files.
 
+### Database backup (Docker)
+
+| Command | What it does |
+|---|---|
+| `ops/backup.sh` | Save the database to `backups/` |
+| `ops/restore.sh` | Load the newest backup into a separate database, `restore_check`, to check it |
+| `ops/restore.sh <file> <database>` | Load a backup into the named database and replace its tables |
+
 <p align="right">(<a href="#top">back to top</a>)</p>
 
 <!-- ACKNOWLEDGMENTS -->

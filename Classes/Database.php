@@ -20,6 +20,8 @@ class Database
     protected static string $table;
     protected static string $sourceTable;
 
+    private const DUPLICATE_KEY = 1062;
+
     // The column's own collation takes "Günter" for "Gynter" and "René" for "Rene"; this one only ignores case
     private const NAME_MATCHES = 'CONVERT(firstName USING utf8mb4) COLLATE utf8mb4_0900_as_ci = :name';
 
@@ -183,7 +185,7 @@ class Database
     /**
      * Save record
      * @param array<mixed> $post
-     * @return bool | string | null
+     * @return bool | string | null the new id, null when the name is already stored, false when it can't be saved
      */
     public function save(array $post): bool|string|null
     {
@@ -201,7 +203,7 @@ class Database
             $sql = "INSERT INTO {$this::getTable()} (person_id, firstName, gender, probability, counter, timestamp)
                           VALUES(:person_id, :name, :gender, :probability, :count, now())";
 
-            $pdoStatement = $this->connection->prepare($sql);
+            $pdoStatement = $this->getConnection()->prepare($sql);
 
             $dataSaved = $pdoStatement->execute([
                                          ':person_id' => $post['person_id'] ?? null,
@@ -211,9 +213,14 @@ class Database
                                          ':count' => $post['count']
                                         ]);
             if ($dataSaved) {
-                return $this->connection->lastInsertId();
+                return $this->getConnection()->lastInsertId();
             }
         } catch (\Throwable $th) {
+            // Another request stored the name after the check above
+            if ($th instanceof \PDOException && ($th->errorInfo[1] ?? null) === self::DUPLICATE_KEY) {
+                return null;
+            }
+
             error_log("Error saving to database: " . $th->getMessage());
         }
 

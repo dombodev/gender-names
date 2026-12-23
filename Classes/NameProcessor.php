@@ -44,12 +44,12 @@ class NameProcessor
             }
 
             foreach ($this->api->requestNames($unknown) as $index => $response) {
-                $stored = $response['gender'] !== null
-                    && $response['probability'] >= self::MIN_PROBABILITY
-                    && $this->database->save($response + ['person_id' => $row['id']]);
+                $clear = $response['gender'] !== null && $response['probability'] >= self::MIN_PROBABILITY;
+                $id = $clear ? $this->database->save($response + ['person_id' => $row['id']]) : false;
 
-                $statuses[$unknown[$index]] = $stored ? 'stored' : 'rejected';
-                $result['saved'] += (int) $stored;
+                // null: already stored, by another request or in another letter case within this row
+                $statuses[$unknown[$index]] = $id === null ? 'exists' : ($id ? 'stored' : 'rejected');
+                $result['saved'] += (int) (bool) $id;
             }
 
             $result['lastId'] = (int) $row['id'];

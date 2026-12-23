@@ -5,3 +5,4 @@ phpstan.neon
 vendor/
 .vscode/
 .phpunit.cache
+backups/

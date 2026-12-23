@@ -86,6 +86,32 @@ final class DatabaseTest extends TestCase
         $this->assertSame(1, $this->database->count(null));
     }
 
+    public function testNameStoredByAnotherRequestCountsAsStored(): void
+    {
+        $this->store('Jörg');
+
+        // Both requests looked before either one saved
+        $late = new class ($this->database->getConnection()) extends Database {
+            public function __construct(private \PDO $shared)
+            {
+                parent::__construct();
+            }
+
+            public function getConnection(): \PDO
+            {
+                return $this->shared;
+            }
+
+            public function exists($name)
+            {
+                return false;
+            }
+        };
+
+        $this->assertNull($late->save(['name' => 'jörg', 'gender' => 'male', 'probability' => 0.98, 'count' => 1]));
+        $this->assertSame(1, $this->database->count(null));
+    }
+
     public function testInvalidNameIsNotSaved(): void
     {
         $this->assertFalse($this->store('mark123'));

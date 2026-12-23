@@ -29,17 +29,19 @@ if (!$database->validName($name)) {
     return;
 }
 
+$storedAnswer = fn (array $stored): array => [
+    'id' => $stored['id'],
+    'name' => $stored['firstName'],
+    'gender' => $stored['gender'],
+    'probability' => (float) $stored['probability'],
+    'count' => (int) $stored['counter'],
+    'status' => 'exists'
+];
+
 // Names we already have are answered from the database, the API has a small daily quota
 $stored = $database->find($name);
 if ($stored !== null) {
-    echo json_encode([
-        'id' => $stored['id'],
-        'name' => $stored['firstName'],
-        'gender' => $stored['gender'],
-        'probability' => (float) $stored['probability'],
-        'count' => (int) $stored['counter'],
-        'status' => 'exists'
-    ]);
+    echo json_encode($storedAnswer($stored));
     return;
 }
 
@@ -48,6 +50,12 @@ $response['status'] = 'rejected';
 
 if ($response['eligible']) {
     $id = $database->save($response);
+
+    // Stored by another request in the meantime
+    if ($id === null) {
+        echo json_encode($storedAnswer($database->find($response['name'])));
+        return;
+    }
 
     if (!$id) {
         http_response_code(500);
