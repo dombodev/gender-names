@@ -19,6 +19,6 @@ docker build --quiet --tag "$IMAGE" .
 
 run "code style"      vendor/bin/phpcs
 run "static analysis" vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-run "unit tests"      vendor/bin/phpunit --do-not-cache-result tests/Unit
+run "unit tests"      vendor/bin/phpunit --do-not-record-test-run-history tests/Unit
 
 echo "Gate passed: code style, static analysis, unit tests. Skipped: integration tests (live API). Database used: none."
