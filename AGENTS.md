@@ -24,7 +24,7 @@ No framework, by design: don't add one.
 
 | Path | Role |
 |---|---|
-| `index.php`, `resources/` | The page and its HTML parts |
+| `index.php`, `404.php`, `resources/` | The pages and their HTML parts |
 | `Api/` | AJAX endpoints (`api.php` search, `database.php` list and process) and the CSV export |
 | `Classes/` | The logic: `Api` (genderize.io), `Database` (PDO), `NameProcessor`, `Validator`, `ExportCSV`; `HttpException` for failures the visitor may read, `JsonError` answers them |
 | `public/` | JavaScript, styles, images |

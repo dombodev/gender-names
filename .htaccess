@@ -16,12 +16,9 @@ RewriteRule ^bootstrap(\.php)?$ - [F]
     # Rewrite to .php if the file exists,  Clean URLs (remove .php extension)
     RewriteCond %{DOCUMENT_ROOT}/$1.php -f
     RewriteRule ^([a-zA-Z0-9_-]+)$ $1.php [L,QSA]
-
-    # Redirect non-existent files to index.php
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^.*$ /index.php [L]
 </IfModule>
+
+ErrorDocument 404 /404.php
 
 # Deny directory listing
 Options -Indexes

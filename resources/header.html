@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Gender Names – check the gender of a first name</title>
+    <title><?= $title ?? 'Gender Names – check the gender of a first name' ?></title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Look up the gender of a first name, store the result and export it to CSV. Hand-built in plain PHP.">
@@ -20,7 +20,7 @@
             Gender Names
         </a>
         <nav class="d-flex gap-4" aria-label="Main">
-            <a class="site-link" href="#how">How it works</a>
+            <a class="site-link" href="/#how">How it works</a>
             <a class="site-link" href="https://github.com/dombodev/gender-names">Source on GitHub</a>
         </nav>
     </div>
