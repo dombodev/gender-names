@@ -65,7 +65,7 @@ class NameProcessor
     }
 
     /**
-     * "Dr. Hans-Michael Gerbert" => ["Dr.", "Hans", "Michael", "Gerbert"]
+     * "Dr. Hans-Michael Mondschein" => ["Dr.", "Hans", "Michael", "Mondschein"]
      * @return array<string>
      */
     public function splitName(string $fullName): array
