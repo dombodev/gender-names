@@ -12,18 +12,18 @@
 
 ## Done
 
+- Round 4: `Database` is tested against a real MySQL, in the gate and in CI.
 - Round 3: PHP 8.5 and current Composer packages, no known advisories.
 - Round 2: clear errors when the database is down, an export that works without
   names, and errors shown only in development.
-- Round 1: the sample names in the dump are generated.
 - Agent docs, backlog, local gate, CI, pre-push hook and deny rules.
 - README links and screenshots refreshed.
 
 ## Next
 
-- **Step:** Round 4, real database tests
+- **Step:** Round 5, no duplicate names
 - **Read:** `docs/plans/0002-rounds.md`
-- **Model:** sonnet / medium; round 5 (migration) opus
+- **Model:** opus for round 5 (migration), then sonnet / medium
 - **Opening line:** "Read AGENTS.md, docs/STATUS.md and
   docs/plans/0002-rounds.md, then run the rounds from the first open one."
 
@@ -34,7 +34,7 @@
 | 1 | Sample data | done |
 | 2 | Failure handling: database down, empty export, debug mode | done |
 | 3 | Versions: PHP 8.5, Composer packages | done |
-| 4 | Real database tests | open |
+| 4 | Real database tests | done |
 | 5 | No duplicate names (migration) | open |
 | 6 | 404 for unknown URLs | open |
 | 7 | Export follows the gender filter | open |

@@ -80,34 +80,6 @@ class Database
     }
 
     /**
-     * Get the last record ID from the table
-     * @return int|string
-     */
-    public function getLastRecordId(): int|string
-    {
-        $sql = "SELECT id FROM {$this::getTable()} ORDER BY id DESC LIMIT 1";
-        $id = $this->getConnection()->query($sql)->fetch(\PDO::FETCH_COLUMN, 0);
-
-        return $id;
-    }
-
-     /**
-     * Get the last record
-     * @return array<mixed> array
-     */
-    public function getLastRecord(): array
-    {
-        $sql = "SELECT id, firstName, gender, probability, counter
-            FROM {$this::getTable()}
-            ORDER BY id DESC
-            LIMIT 1";
-
-        $lastRecord = $this->getConnection()->query($sql, \PDO::FETCH_ASSOC);
-
-        return $lastRecord->fetch(\PDO::FETCH_ASSOC);
-    }
-
-    /**
      * Get data to be displayed
      * @return array<mixed> array
      */
