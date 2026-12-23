@@ -95,7 +95,7 @@ docker compose up --build
 Open http://localhost:8008/. The database is imported from `_mysql/` on the first run.
 
 ### Local server or VM
-Requires PHP 8.2+ (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with `mod_rewrite`.
+Requires PHP 8.5 (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with `mod_rewrite`.
 
 1. Import the dump from `_mysql/` into your database and set `DB_HOST` and the other `DB_*` values in `.env`.
 2. Install the dependencies:

@@ -33,8 +33,6 @@ class Api
         $result = curl_exec($curl);
         $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
 
-        curl_close($curl);
-
         if ($status === 429) {
             throw new HttpException('The daily limit of genderize.io is reached, please try again tomorrow.', 429);
         }

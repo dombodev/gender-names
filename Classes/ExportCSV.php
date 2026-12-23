@@ -23,10 +23,10 @@ class ExportCSV
         header('Content-Disposition: attachment; filename=' . $fileName);
 
         fwrite($outputStream, "\u{FEFF}"); // Excel needs the BOM to read accented names as UTF-8
-        fputcsv($outputStream, self::COLUMNS);
+        fputcsv($outputStream, self::COLUMNS, escape: '');
 
         foreach ($records as $arr) {
-            fputcsv($outputStream, $arr);
+            fputcsv($outputStream, $arr, escape: '');
         }
 
         fclose($outputStream);

@@ -18,7 +18,7 @@ them as CSV. A public portfolio project.
 
 ## Stack
 
-PHP 8.2 on Apache, MySQL 8.4, jQuery and Bootstrap from a CDN, Docker Compose.
+PHP 8.5 on Apache, MySQL 8.4, jQuery and Bootstrap from a CDN, Docker Compose.
 Composer is used only for autoloading, `phpdotenv` and the quality tools.
 No framework, by design: don't add one.
 

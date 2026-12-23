@@ -12,6 +12,7 @@
 
 ## Done
 
+- Round 3: PHP 8.5 and current Composer packages, no known advisories.
 - Round 2: clear errors when the database is down, an export that works without
   names, and errors shown only in development.
 - Round 1: the sample names in the dump are generated.
@@ -20,7 +21,7 @@
 
 ## Next
 
-- **Step:** Round 3, versions
+- **Step:** Round 4, real database tests
 - **Read:** `docs/plans/0002-rounds.md`
 - **Model:** sonnet / medium; round 5 (migration) opus
 - **Opening line:** "Read AGENTS.md, docs/STATUS.md and
@@ -32,7 +33,7 @@
 |---|---|---|
 | 1 | Sample data | done |
 | 2 | Failure handling: database down, empty export, debug mode | done |
-| 3 | Versions: PHP 8.5, Composer packages | open |
+| 3 | Versions: PHP 8.5, Composer packages | done |
 | 4 | Real database tests | open |
 | 5 | No duplicate names (migration) | open |
 | 6 | 404 for unknown URLs | open |
