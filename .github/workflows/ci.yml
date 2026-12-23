@@ -1,0 +1,25 @@
+name: CI
+
+# Not on push: that would repeat what the pull request just ran
+on:
+  pull_request:
+  schedule:
+    - cron: '20 5 * * 3' # Wednesdays, on the default branch
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # The local gate itself, in the app's own image, so the two can't drift apart
+      - name: Code style, static analysis, unit tests
+        run: ops/gate.sh

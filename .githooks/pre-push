@@ -1,0 +1,35 @@
+#!/bin/sh
+# Blocks a direct push to main and any force-push (history rewrite) — the
+# git-level backstop that works regardless of which tool or human tries
+# it. A written "never push to main" rule alone gets violated (verified
+# the hard way on SignalCast, 2026-09); this can't be typed around the way
+# a Bash-tool permission rule can, because it inspects the actual ref/sha
+# being pushed, not the command string that produced it.
+#
+# Enable once per clone: git config core.hooksPath .githooks
+# If this repo's default branch isn't "main", change refs/heads/main below.
+z40=0000000000000000000000000000000000000000
+
+while read -r _ local_sha remote_ref remote_sha
+do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Blocked: direct push to 'main'. Open a pull request instead." >&2
+    exit 1
+  fi
+
+  if [ "$remote_sha" != "$z40" ]; then
+    if [ "$local_sha" = "$z40" ]; then continue; fi
+    if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      echo "Blocked: the remote branch has commits you don't have yet." >&2
+      echo "Run: git fetch, then rebase or merge, then push again." >&2
+      exit 1
+    fi
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+      echo "Blocked: this looks like a force-push (it would rewrite history on the remote)." >&2
+      echo "A deliberate force-push is Doychin's to run, not a session's." >&2
+      exit 1
+    fi
+  fi
+done
+
+exit 0
