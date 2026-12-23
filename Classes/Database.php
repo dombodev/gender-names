@@ -82,15 +82,22 @@ class Database
     }
 
     /**
-     * Get data to be displayed
+     * Get all names for the export
+     * @param string|null $gender only this gender, null for all
      * @return array<mixed> array
      */
-    public function all(): array
+    public function all(?string $gender): array
     {
-        $sql = "SELECT id, firstName, gender, probability, counter FROM {$this::getTable()}";
-        $result = $this->getConnection()->query($sql, \PDO::FETCH_ASSOC);
+        $sql = "SELECT id, firstName, gender, probability, counter
+            FROM {$this::getTable()}
+            WHERE :anyGender = 1 OR gender = :gender
+            ORDER BY id";
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->bindValue(':anyGender', (int) ($gender === null), \PDO::PARAM_INT);
+        $stmt->bindValue(':gender', (string) $gender);
+        $stmt->execute();
 
-        return $result->fetchAll();
+        return $stmt->fetchAll();
     }
 
     /**

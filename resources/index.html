@@ -80,7 +80,7 @@
                     <button type="button" class="chip" data-gender="female" aria-pressed="false">Female</button>
                     <button type="button" class="chip" data-gender="male" aria-pressed="false">Male</button>
                 </div>
-                <a class="chip chip-outline" href="/export">
+                <a class="chip chip-outline" id="export_link" href="/export">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>
                     Export CSV
                 </a>
@@ -129,7 +129,7 @@
             <div class="col-md-4">
                 <div class="panel h-100 p-4">
                     <h3>3. Store and export</h3>
-                    <p class="hint mb-0">PDO prepared statements write to MySQL. One click downloads the whole table as CSV.</p>
+                    <p class="hint mb-0">PDO prepared statements write to MySQL. One click downloads the selected names as CSV.</p>
                 </div>
             </div>
         </div>

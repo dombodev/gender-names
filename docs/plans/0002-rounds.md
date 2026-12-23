@@ -5,7 +5,8 @@ The backlog as ordered rounds. One round is one branch and one PR.
 ## How a round runs
 
 1. Branch from `main`, or from the previous round's branch if that PR isn't
-   merged yet. Stacked PRs are merged in order, oldest first.
+   merged yet. Either way the PR targets `main`: PRs that targeted each other's
+   branches were once merged without reaching it.
 2. Write a failing test where the change can be tested, then the change.
 3. Rebuild the app and try the round's "done when" in the running app.
 4. `ops/gate.sh` green, `docs/STATUS.md` rewritten, PR opened.

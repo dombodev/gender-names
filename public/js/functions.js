@@ -128,6 +128,7 @@ $('#gender_filter').on('click', 'button', function () {
     filterGender = $(this).data('gender');
     $('#gender_filter button').attr('aria-pressed', 'false');
     $(this).attr('aria-pressed', 'true');
+    $('#export_link').attr('href', '/export' + (filterGender ? '?gender=' + filterGender : ''));
     loadDB(true);
 });
 

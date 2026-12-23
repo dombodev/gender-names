@@ -12,11 +12,12 @@ class ExportCSV
      * Export CSV
      * @param string $fileName
      * @param Database $database
+     * @param string|null $gender only this gender, null for all
      * @return void
      */
-    public static function export(string $fileName, Database $database): void
+    public static function export(string $fileName, Database $database, ?string $gender = null): void
     {
-        $records = $database->all();
+        $records = $database->all($gender);
 
         $outputStream = fopen('php://output', 'w');
         header('Content-type: application/csv');
