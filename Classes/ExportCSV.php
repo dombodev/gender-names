@@ -6,33 +6,27 @@ use Classes\Database;
 
 class ExportCSV
 {
+    private const COLUMNS = ['id', 'firstName', 'gender', 'probability', 'counter'];
+
     /**
      * Export CSV
      * @param string $fileName
+     * @param Database $database
      * @return void
      */
-    public static function export(string $fileName): void
+    public static function export(string $fileName, Database $database): void
     {
-        /** @var Database */
-        $database = new Database();
-
         $records = $database->all();
-
-        $header = [];
-        foreach ($records as $key => $value) {
-            $header[] = array_keys($value);
-            break;
-        }
 
         $outputStream = fopen('php://output', 'w');
         header('Content-type: application/csv');
         header('Content-Disposition: attachment; filename=' . $fileName);
 
         fwrite($outputStream, "\u{FEFF}"); // Excel needs the BOM to read accented names as UTF-8
-        fputcsv($outputStream, $header[0]); // header row
+        fputcsv($outputStream, self::COLUMNS, escape: '');
 
         foreach ($records as $arr) {
-            fputcsv($outputStream, $arr);
+            fputcsv($outputStream, $arr, escape: '');
         }
 
         fclose($outputStream);

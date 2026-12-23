@@ -6,7 +6,12 @@ require __DIR__ . '/../bootstrap.php';
 
 use Classes\Api;
 use Classes\Database;
+use Classes\JsonError;
 use Classes\NameProcessor;
+
+// A printed warning would break the JSON
+ini_set('display_errors', '0');
+set_exception_handler(JsonError::respond(...));
 
 // Only POST requests are accepted
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -22,14 +27,7 @@ if (($_POST['process'] ?? '') === 'true') {
     // The session remembers rows that gave no new names, the database only knows those that did
     $afterId = max($_SESSION['lastSourceId'] ?? 0, $database->getLastSourceId());
 
-    try {
-        $result = (new NameProcessor($database, new Api()))->processNext($afterId);
-    } catch (\RuntimeException $e) {
-        http_response_code($e->getCode());
-        echo json_encode(['message' => $e->getMessage()]);
-        return;
-    }
-
+    $result = (new NameProcessor($database, new Api()))->processNext($afterId);
     $_SESSION['lastSourceId'] = $result['lastId'];
 
     echo json_encode($result);

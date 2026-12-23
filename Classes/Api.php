@@ -20,7 +20,7 @@ class Api
      * Look up several names in one request, results come back in the same order
      * @param array<string> $names
      * @return array<int, array<mixed>>
-     * @throws \RuntimeException with the HTTP status to answer with as its code
+     * @throws HttpException
      */
     public function requestNames(array $names): array
     {
@@ -33,17 +33,15 @@ class Api
         $result = curl_exec($curl);
         $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
 
-        curl_close($curl);
-
         if ($status === 429) {
-            throw new \RuntimeException('The daily limit of genderize.io is reached, please try again tomorrow.', 429);
+            throw new HttpException('The daily limit of genderize.io is reached, please try again tomorrow.', 429);
         }
 
         $names = is_string($result) ? json_decode($result, true) : null;
 
         if ($status !== 200 || !is_array($names) || !isset($names[0])) {
             error_log("Genderize API error, HTTP status: $status");
-            throw new \RuntimeException('genderize.io is not responding, please try again later.', 502);
+            throw new HttpException('genderize.io is not responding, please try again later.', 502);
         }
 
         return $names;

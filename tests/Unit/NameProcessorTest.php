@@ -32,22 +32,38 @@ final class NameProcessorTest extends TestCase
         $api = $this->createMock(Api::class);
         $api->expects($this->once())
             ->method('requestNames')
-            ->with(['Michael', 'Gerbert', 'Nobody'])
+            ->with(['Michael', 'Mondschein', 'Nobody'])
             ->willReturn([
                 ['name' => 'Michael', 'gender' => 'male', 'probability' => 0.99, 'count' => 10],
-                ['name' => 'Gerbert', 'gender' => 'male', 'probability' => 0.94, 'count' => 10],
+                ['name' => 'Mondschein', 'gender' => 'male', 'probability' => 0.94, 'count' => 10],
                 ['name' => 'Nobody', 'gender' => null, 'probability' => 0.0, 'count' => 0],
             ]);
 
-        $rows = [['id' => 7, 'name' => 'Dr. Hans-Michael Gerbert und Nobody']];
+        $rows = [['id' => 7, 'name' => 'Dr. Hans-Michael Mondschein und Nobody']];
         $result = (new NameProcessor($this->database($rows, ['Hans']), $api))->processNext(0);
 
         $this->assertSame(
-            ['Dr.' => 'rejected', 'Hans' => 'exists', 'Michael' => 'stored', 'Gerbert' => 'rejected', 'Nobody' => 'rejected'],
+            ['Dr.' => 'rejected', 'Hans' => 'exists', 'Michael' => 'stored', 'Mondschein' => 'rejected', 'Nobody' => 'rejected'],
             array_column($result['parts'], 'status', 'name')
         );
         $this->assertSame(1, $result['saved']);
         $this->assertSame(7, $result['lastId']);
+    }
+
+    public function testNameStoredInTheMeantimeIsNotCountedAsSaved(): void
+    {
+        $api = $this->createStub(Api::class);
+        $api->method('requestNames')
+            ->willReturn([['name' => 'Hans', 'gender' => 'male', 'probability' => 0.99, 'count' => 10]]);
+        $database = $this->createStub(Database::class);
+        $database->method('getSourceRows')->willReturn([['id' => 1, 'name' => 'Hans']]);
+        $database->method('validName')->willReturn(true);
+        $database->method('save')->willReturn(null);
+
+        $result = (new NameProcessor($database, $api))->processNext(0);
+
+        $this->assertSame([['name' => 'Hans', 'status' => 'exists']], $result['parts']);
+        $this->assertSame(0, $result['saved']);
     }
 
     public function testRowsWithNothingNewDoNotCallTheApi(): void

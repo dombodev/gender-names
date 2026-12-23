@@ -95,7 +95,7 @@ docker compose up --build
 Open http://localhost:8008/. The database is imported from `_mysql/` on the first run.
 
 ### Local server or VM
-Requires PHP 8.2+ (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with `mod_rewrite`.
+Requires PHP 8.5 (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with `mod_rewrite`.
 
 1. Import the dump from `_mysql/` into your database and set `DB_HOST` and the other `DB_*` values in `.env`.
 2. Install the dependencies:
@@ -111,11 +111,19 @@ Requires PHP 8.2+ (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with
 | `composer phpcs` | Check the PHP code against PSR-12 |
 | `composer phpcbf` | Fix what can be fixed automatically |
 | `composer phpstan` | Static analysis |
-| `composer test` | All tests; the integration tests call the live Genderize API |
+| `composer test` | All tests; the integration tests call the live Genderize API, the database tests are skipped |
 | `composer test -- tests/Unit` | Unit tests only |
-| `ops/gate.sh` | Code style, static analysis and unit tests on the current code, in Docker |
+| `ops/gate.sh` | Code style, static analysis, unit tests and database tests on the current code, in Docker with a throwaway MySQL |
 
 With Docker, prefix a `composer` command with `docker compose exec gender_names_php_apache`. The image holds a copy of the code, so rebuild after changing files.
+
+### Database backup (Docker)
+
+| Command | What it does |
+|---|---|
+| `ops/backup.sh` | Save the database to `backups/` |
+| `ops/restore.sh` | Load the newest backup into a separate database, `restore_check`, to check it |
+| `ops/restore.sh <file> <database>` | Load a backup into the named database and replace its tables |
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 

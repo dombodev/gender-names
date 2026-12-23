@@ -6,6 +6,11 @@ require __DIR__ . '/../bootstrap.php';
 
 use Classes\Api;
 use Classes\Database;
+use Classes\JsonError;
+
+// A printed warning would break the JSON
+ini_set('display_errors', '0');
+set_exception_handler(JsonError::respond(...));
 
 // Only POST requests are accepted
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -24,32 +29,33 @@ if (!$database->validName($name)) {
     return;
 }
 
+$storedAnswer = fn (array $stored): array => [
+    'id' => $stored['id'],
+    'name' => $stored['firstName'],
+    'gender' => $stored['gender'],
+    'probability' => (float) $stored['probability'],
+    'count' => (int) $stored['counter'],
+    'status' => 'exists'
+];
+
 // Names we already have are answered from the database, the API has a small daily quota
 $stored = $database->find($name);
 if ($stored !== null) {
-    echo json_encode([
-        'id' => $stored['id'],
-        'name' => $stored['firstName'],
-        'gender' => $stored['gender'],
-        'probability' => (float) $stored['probability'],
-        'count' => (int) $stored['counter'],
-        'status' => 'exists'
-    ]);
+    echo json_encode($storedAnswer($stored));
     return;
 }
 
-try {
-    $response = (new Api())->requestGenderizeIO([$name]);
-} catch (\RuntimeException $e) {
-    http_response_code($e->getCode());
-    echo json_encode(['message' => $e->getMessage()]);
-    return;
-}
-
+$response = (new Api())->requestGenderizeIO([$name]);
 $response['status'] = 'rejected';
 
 if ($response['eligible']) {
     $id = $database->save($response);
+
+    // Stored by another request in the meantime
+    if ($id === null) {
+        echo json_encode($storedAnswer($database->find($response['name'])));
+        return;
+    }
 
     if (!$id) {
         http_response_code(500);

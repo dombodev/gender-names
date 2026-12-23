@@ -12,11 +12,15 @@
         "test": "phpunit"
     },
     "require": {
-        "vlucas/phpdotenv": "^5.6"
+        "php": "^8.5",
+        "ext-curl": "*",
+        "ext-mbstring": "*",
+        "ext-pdo_mysql": "*",
+        "vlucas/phpdotenv": "^5.8"
     },
     "require-dev": {
-        "squizlabs/php_codesniffer": "^3.10",
-        "phpstan/phpstan": "^1.11",
-        "phpunit/phpunit": "^11.2"
+        "phpunit/phpunit": "^13.5",
+        "phpstan/phpstan": "^2.4",
+        "squizlabs/php_codesniffer": "^4.0"
     }
 }
