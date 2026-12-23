@@ -53,7 +53,10 @@ ops/gate.sh                    # local gate, all green before any handover; CI r
   change in the browser. `docker compose exec … composer test` checks the
   copied code, which may be old; `ops/gate.sh` always builds the current tree.
 - **The integration tests call the live genderize.io API** and use up its small
-  daily quota. The gate runs only the unit tests; run the rest on purpose.
+  daily quota. The gate leaves them out; run them on purpose.
+- **The database tests need a database whose name ends in `_test`** and skip
+  themselves without one, so they can't empty the dev database. The gate starts
+  a throwaway MySQL from `_mysql/` for them.
 - **The document root is the repo root.** A new internal folder or file type
   must be refused in `.htaccess`; check it with `curl` after adding one.
 - **The name column is latin1**, so `Validator` accepts only the letters that

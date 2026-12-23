@@ -111,9 +111,9 @@ Requires PHP 8.5 (with `curl` and `pdo_mysql`), Composer, MySQL and Apache with 
 | `composer phpcs` | Check the PHP code against PSR-12 |
 | `composer phpcbf` | Fix what can be fixed automatically |
 | `composer phpstan` | Static analysis |
-| `composer test` | All tests; the integration tests call the live Genderize API |
+| `composer test` | All tests; the integration tests call the live Genderize API, the database tests are skipped |
 | `composer test -- tests/Unit` | Unit tests only |
-| `ops/gate.sh` | Code style, static analysis and unit tests on the current code, in Docker |
+| `ops/gate.sh` | Code style, static analysis, unit tests and database tests on the current code, in Docker with a throwaway MySQL |
 
 With Docker, prefix a `composer` command with `docker compose exec gender_names_php_apache`. The image holds a copy of the code, so rebuild after changing files.
 
