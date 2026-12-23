@@ -12,13 +12,14 @@
 
 ## Done
 
+- Round 1: the sample names in the dump are generated.
 - Agent docs, backlog, local gate, CI, pre-push hook and deny rules.
 - README links and screenshots refreshed.
 
 ## Next
 
-- **Step:** Round 1, sample data
-- **Read:** `docs/plans/0002-rounds.md`
+- **Step:** Round 2, failure handling
+- **Read:** `docs/plans/0002-rounds.md`, `docs/plans/0001-failure-handling.md`
 - **Model:** sonnet / medium; round 5 (migration) opus
 - **Opening line:** "Read AGENTS.md, docs/STATUS.md and
   docs/plans/0002-rounds.md, then run the rounds from the first open one."
@@ -27,7 +28,7 @@
 
 | # | Round | State |
 |---|---|---|
-| 1 | Sample data | open |
+| 1 | Sample data | done |
 | 2 | Failure handling: database down, empty export, debug mode | open |
 | 3 | Versions: PHP 8.5, Composer packages | open |
 | 4 | Real database tests | open |
